@@ -28,7 +28,7 @@ extension StatusResult: ReadableResult {
             var names = pending.suffix(3).map { "\($0.label) by \($0.author)" }
             if pending.count > names.count { names.append("\(pending.count - names.count) more") }
             let count = pending.count == 1 ? "1 agent edit" : "\(pending.count) agent edits"
-            lines.append("  waiting for Mike's review: \(count) (\(names.joined(separator: "; ")))")
+            lines.append("  waiting for the user's review: \(count) (\(names.joined(separator: "; ")))")
         }
         if let handback, !handback.isEmpty {
             var names = handback.prefix(3).map { "\($0.start) \(CommentEdits.oneLine($0.name))" }
@@ -215,28 +215,28 @@ extension PauseTasteReport {
         var lines: [String] = []
         if let found {
             if found.isEmpty && (heard ?? []).isEmpty {
-                lines.append("No new pauses Mike trimmed himself or called too long in this project's history.")
+                lines.append("No new pauses the user trimmed themselves or called too long in this project's history.")
             } else if !found.isEmpty {
-                lines.append("\(found.count) pause\(found.count == 1 ? "" : "s") Mike trimmed himself, the silence as he hears it before and after:")
+                lines.append("\(found.count) pause\(found.count == 1 ? "" : "s") the user trimmed themselves, the silence as they hear it before and after:")
                 for trim in found {
                     lines.append("  \(trim.at)  \(trim.kind.rawValue)  \(TimeText.duration(Time(seconds: trim.was))) -> \(TimeText.duration(Time(seconds: trim.left)))  ...\(trim.before) | \(trim.after)...")
                 }
             }
             if let heard, !heard.isEmpty {
-                lines.append("\(heard.count) pause\(heard.count == 1 ? "" : "s") Mike called too long in a comment, with the silence he heard:")
+                lines.append("\(heard.count) pause\(heard.count == 1 ? "" : "s") the user called too long in a comment, with the silence they heard:")
                 for complaint in heard {
                     lines.append("  \(complaint.at)  \(complaint.kind.rawValue)  \(TimeText.duration(Time(seconds: complaint.silence)))  ...\(complaint.before) | \(complaint.after)...  \"\(complaint.text.prefix(80))\"")
                 }
             }
         }
-        lines.append("Mike's pauses, from \(trims) trim\(trims == 1 ? "" : "s") and \(complaints) comment\(complaints == 1 ? "" : "s") in \(projects) project\(projects == 1 ? "" : "s") (\(file)):")
+        lines.append("The user's pauses, from \(trims) trim\(trims == 1 ? "" : "s") and \(complaints) comment\(complaints == 1 ? "" : "s") in \(projects) project\(projects == 1 ? "" : "s") (\(file)):")
         for rule in rules {
-            var source = rule.learned ? "from \(rule.trims) of his trims" : "the usual, \(rule.trims) trim\(rule.trims == 1 ? "" : "s") so far"
-            if rule.complaints > 0 { source += ", and \(rule.complaints) of his comments" }
+            var source = rule.learned ? "from \(rule.trims) of their trims" : "the usual, \(rule.trims) trim\(rule.trims == 1 ? "" : "s") so far"
+            if rule.complaints > 0 { source += ", and \(rule.complaints) of their comments" }
             lines.append("  \(rule.kind): leave \(TimeText.duration(rule.leave)), too long from \(TimeText.duration(rule.flag)) (\(source))")
         }
         if let beat {
-            lines.append("  beats he kept on purpose: \(beats), left at \(TimeText.duration(beat)) in the middle")
+            lines.append("  beats they kept on purpose: \(beats), left at \(TimeText.duration(beat)) in the middle")
         }
         return lines.joined(separator: "\n")
     }
@@ -245,7 +245,7 @@ extension PauseTasteReport {
 extension PauseSound {
     /// What the sound under a pause has, after its line in `pauses`.
     var readableText: String {
-        // What Mike hears is the silence, voice to voice; the gap between
+        // What the user hears is the silence, voice to voice; the gap between
         // sounds is what a cut can take, and can be much less when a bump
         // or a breath fills the rest.
         let silent = silence.map { "heard as \(TimeText.duration($0.duration)) of silence" }
@@ -328,7 +328,7 @@ extension TightenResult: ReadableResult {
                 }
             }
             if let lead, !cuts.isEmpty {
-                lines.append("Each join keeps its pause after the word before and \(TimeText.duration(lead)) before the word after, so the clip coming in starts just before he speaks.")
+                lines.append("Each join keeps its pause after the word before and \(TimeText.duration(lead)) before the word after, so the clip coming in starts just before they speak.")
             }
             var change = "Removes \(TimeText.duration(removed))"
             if added > .zero { change += ", adds \(TimeText.duration(added))" }
@@ -337,7 +337,7 @@ extension TightenResult: ReadableResult {
         if let pauses {
             let unread = pauses.filter { $0.kind == nil }.count
             if unread > 0 {
-                lines.append("\(unread) of \(pauses.count) pauses have only a guessed kind: Bark puts a full stop wherever Mike pauses, so read each one's words and give its kind (mid, clause, sentence, topic, keep) with --kinds <file> before --apply.")
+                lines.append("\(unread) of \(pauses.count) pauses have only a guessed kind: Bark puts a full stop wherever the user pauses, so read each one's words and give its kind (mid, clause, sentence, topic, keep) with --kinds <file> before --apply.")
             }
         }
         if let minClip, !putBack.isEmpty {
@@ -366,10 +366,10 @@ extension TightenResult {
         let rolled = leads.filter { $0.roll != nil }
         func quote(_ join: LeadJoin) -> String { join.words.isEmpty ? "" : "  \"\(join.words)\"" }
         if rolled.isEmpty {
-            lines.append("Nothing to roll: of \(leads.count) join\(leads.count == 1 ? "" : "s") in the take, every clip already starts within \(lead) of his first word, or can't move.")
+            lines.append("Nothing to roll: of \(leads.count) join\(leads.count == 1 ? "" : "s") in the take, every clip already starts within \(lead) of their first word, or can't move.")
         } else {
             let waited = rolled.reduce(0.0) { $0 + $1.wait.seconds }
-            lines.append("Roll \(rolled.count) of \(leads.count) joins so each clip starts \(lead) before he speaks, \(String(format: "%.2f", waited / Double(rolled.count))) s of waiting face on average (\(mode), revision \(revision)):")
+            lines.append("Roll \(rolled.count) of \(leads.count) joins so each clip starts \(lead) before they speak, \(String(format: "%.2f", waited / Double(rolled.count))) s of waiting face on average (\(mode), revision \(revision)):")
             for join in rolled {
                 lines.append("  \(join.at)  waited \(TimeText.duration(join.wait)) -> cut \(TimeText.duration(join.roll ?? .zero)) later\(quote(join))")
             }
@@ -562,7 +562,7 @@ extension HistoryResult: ReadableResult {
             }
             line += "  (\(edit.author))" + place(edit.start, edit.end, edit.tracks)
             if let summary = edit.summary { line += "  " + summary }
-            // What Mike asked for, so a round's comments can be read here
+            // What the user asked for, so a round's comments can be read here
             // after the agent that did them took them away.
             for comment in edit.comments ?? [] {
                 line += "  at \(comment.time): \"\(ClipChanges.shorten(CommentEdits.oneLine(comment.text), 80))\""

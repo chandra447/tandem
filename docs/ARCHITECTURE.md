@@ -1,7 +1,7 @@
 # Tandem architecture
 
-Tandem is a native macOS video editor built for one person (Mike) and the
-agents he works with. It replaces Filmora for Convex developer videos: a
+Tandem is a native macOS video editor built for one person and the agents
+they work with. It replaces Filmora for personal video projects: a
 camera take and a screen recording cut together, a picture-in-picture camera
 with an AI cutout, B-roll, titles, music, sound effects and a loudness-matched
 export. Anything the app can do, an agent can do through the same commands.
@@ -37,7 +37,6 @@ change the code and the tests with it.
 | `TandemApp` | The macOS app (SwiftUI shell, AppKit timeline and viewer) | everything |
 | `TandemCLI` | The `tandem` command, including `tandem mcp` and `tandem export` | Core, Media, Render, API |
 | `TandemAssets` | Asset library: catalogue, providers, normalising on import, copying into projects, credits, the shared library folder (see ASSETS.md) | Core, Media, AVFoundation, ImageIO, Core Text, Lottie |
-| `TandemCrashReports` | Sends crashes of the installed release app and CLI to Sentry (nothing from debug builds, tests, CI or copies outside ~/Applications) | Foundation, Sentry |
 
 Only `TandemApp` imports AppKit or SwiftUI. One exception: the asset
 library's SVG rasteriser uses `NSImage`, the only SVG renderer macOS has,

@@ -9,9 +9,6 @@ import TandemCore
 /// Times in a recipe are take times, like the EDL's, so they stay attached
 /// to the same words when the cut changes. `EDLImporter` turns them into
 /// timeline times for the cut it builds.
-///
-/// `EDLRecipe.decisionModels` is the recipe for the September 2026 video,
-/// read out of the Python scripts that built its Filmora projects.
 public struct EDLRecipe: Codable, Equatable, Sendable {
     public var name: String
     /// Folder that relative paths resolve against. `~` is expanded.

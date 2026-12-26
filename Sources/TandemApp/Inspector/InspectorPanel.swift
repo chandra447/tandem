@@ -408,7 +408,7 @@ struct VideoInspector: View {
                     .font(.ui(12))
                     .foregroundStyle(Theme.textMuted.color)
                     .frame(width: 86, alignment: .leading)
-                    .help("Mirrors the picture left to right. PiP left flips the camera so Mike faces into the frame.")
+                    .help("Mirrors the picture left to right. PiP left flips the camera so the user faces into the frame.")
                 let flipped = video.transform.flipped
                 Spacer()
                 GraphiteSwitch(isOn: flipped) {

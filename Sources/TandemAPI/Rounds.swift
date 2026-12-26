@@ -636,19 +636,19 @@ extension RoundsResult: ReadableResult {
                 head += ", \(plural(round.agentEdits, "agent edit"))"
                 if !round.agents.isEmpty { head += " by \(round.agents.joined(separator: ", "))" }
             } else {
-                head += "Mike's own edits before any agent's"
+                head += "the user's own edits before any agent's"
             }
             lines.append(head)
-            var mike = "  Mike: \(plural(round.comments.count, "comment"))"
-            if round.commentsReworded > 0 { mike += " (\(round.commentsReworded) reworded)" }
-            if let after = round.firstCommentAfter { mike += ", the first \(Self.duration(after)) after" }
-            mike += "; \(plural(round.trims, "trim")) of the take"
-            if round.trimEdits != round.trims { mike += " (\(plural(round.trimEdits, "edit")))" }
-            mike += ", \(plural(round.otherEdits, "other edit"))"
-            if round.undos > 0 { mike += ", \(plural(round.undos, "undo"))" }
-            if round.comments.isEmpty && round.trims == 0 && round.otherEdits == 0 { mike = "  Mike: nothing on the timeline yet (not watched, or answered in the chat)" }
-            lines.append(mike)
-            if let during = round.agentEditsDuringReview { lines.append("  \(plural(during, "agent edit")) while he reviewed") }
+            var user = "  The user: \(plural(round.comments.count, "comment"))"
+            if round.commentsReworded > 0 { user += " (\(round.commentsReworded) reworded)" }
+            if let after = round.firstCommentAfter { user += ", the first \(Self.duration(after)) after" }
+            user += "; \(plural(round.trims, "trim")) of the take"
+            if round.trimEdits != round.trims { user += " (\(plural(round.trimEdits, "edit")))" }
+            user += ", \(plural(round.otherEdits, "other edit"))"
+            if round.undos > 0 { user += ", \(plural(round.undos, "undo"))" }
+            if round.comments.isEmpty && round.trims == 0 && round.otherEdits == 0 { user = "  The user: nothing on the timeline yet (not watched, or answered in the chat)" }
+            lines.append(user)
+            if let during = round.agentEditsDuringReview { lines.append("  \(plural(during, "agent edit")) while they reviewed") }
             for comment in round.comments {
                 let at = comment.time.map { "\($0)  " } ?? ""
                 if let text = comment.text {
@@ -663,7 +663,7 @@ extension RoundsResult: ReadableResult {
         var total = "Total: \(plural(self.total.comments, "comment")) in \(self.total.roundsWithComments) of \(plural(self.total.rounds, "round"))"
         let missing = self.total.comments - self.total.commentsWithText
         if missing > 0 { total += " (words for \(self.total.commentsWithText); \(missing) not kept anywhere)" }
-        total += ", \(plural(self.total.trims, "trim")) of the take by Mike (\(plural(self.total.trimEdits, "edit"))), \(plural(self.total.otherEdits, "other edit")) by him, \(plural(self.total.agentEdits, "agent edit"))."
+        total += ", \(plural(self.total.trims, "trim")) of the take by the user (\(plural(self.total.trimEdits, "edit"))), \(plural(self.total.otherEdits, "other edit")) by them, \(plural(self.total.agentEdits, "agent edit"))."
         lines.append(total)
         if let since = agentEditsSinceHandback { lines.append("\(plural(since, "agent edit")) since the last handback, not handed back yet.") }
         if !themes.isEmpty {

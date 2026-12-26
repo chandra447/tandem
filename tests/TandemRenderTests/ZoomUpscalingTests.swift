@@ -253,8 +253,10 @@ final class ZoomUpscalingTests: XCTestCase {
         let sourceTrack = try await AVURLAsset(url: source).loadTracks(withMediaType: .video)[0]
         let sourceTimes = try XCTUnwrap(MediaProbe.presentationTimes(of: sourceTrack))
         let timescale = try await track.load(.naturalTimeScale), sourceScale = try await sourceTrack.load(.naturalTimeScale)
-        let shown = sourceTimes.map { Double($0) / Double(sourceScale) }.filter { $0 >= 1 - 1e-6 && $0 < 2 }
-        XCTAssertEqual(times.map { Double($0) / Double(timescale) }, [0] + shown)
+        let sourceSeconds: [Double] = sourceTimes.map { time in Double(time) / Double(sourceScale) }
+        let shown: [Double] = sourceSeconds.filter { time in time >= 1 - 1e-6 && time < 2 }
+        let outputSeconds: [Double] = times.map { time in Double(time) / Double(timescale) }
+        XCTAssertEqual(outputSeconds, [0] + shown)
 
         // The red block is still red, in the same place at twice the size.
         let generator = AVAssetImageGenerator(asset: copy)

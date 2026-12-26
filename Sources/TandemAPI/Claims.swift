@@ -4,7 +4,7 @@ import TandemMedia
 
 // MARK: - claims
 
-/// `tandem claims`: the proof list. Every line Mike says on the timeline
+/// `tandem claims`: the proof list. Every line the user says on the timeline
 /// that names something or makes a claim (`QualityCheck.claims`), what's on
 /// screen over it now, and the agent's answer for it: a shot and a link, or
 /// why nothing needs showing.
@@ -14,11 +14,11 @@ import TandemMedia
 /// run reads the agent's answers back, matches them to the lines by their
 /// words (so a cut that moves a line keeps its answer), adds any new lines
 /// and writes the file again. `tandem check` reads the same file for its
-/// `bareClaim` notes. With `markdown` it also writes the short list Mike
+/// `bareClaim` notes. With `markdown` it also writes the short list the user
 /// skims before the B-roll is built.
 public struct ClaimsRequest: ServiceCall {
     public static let operation = ServiceOperation.claims
-    /// Where to write the list for Mike, as Markdown: absolute, or relative
+    /// Where to write the list for the user, as Markdown: absolute, or relative
     /// to the project folder.
     public var markdown: String?
 
@@ -39,7 +39,7 @@ public struct ClaimEntry: Codable, Equatable, Sendable {
     public var said: String
     /// The words that made it a claim.
     public var because: [String]
-    /// What's on screen while he says it, top first, or empty when it's
+    /// What's on screen while they say it, top first, or empty when it's
     /// the camera alone.
     public var onScreen: [String]
     /// How much of it is the camera full screen with nothing over it, 0 to 1.
@@ -59,7 +59,7 @@ public struct ClaimsResult: Codable, Sendable {
     /// Answered lines that are no longer said on the timeline, kept in the
     /// file in case a cut brings them back.
     public var gone: [ClaimEntry]
-    /// Where the list for Mike was written, when it was asked for.
+    /// Where the list for the user was written, when it was asked for.
     public var markdown: String?
     public var warnings: [String]
 
@@ -90,11 +90,11 @@ extension ClaimsResult: ReadableResult {
         for warning in warnings { lines.append("Warning: \(warning)") }
         lines.append("")
         if open > 0 {
-            lines.append("Fill each claim in the file: shot (what will show it: a file or clip you placed, or a description) and link (the real page: docs, PR, pricing page, post), or skip (why nothing needs showing). Then run tandem claims again, and tandem claims --markdown <file> for the list to pin for Mike.")
+            lines.append("Fill each claim in the file: shot (what will show it: a file or clip you placed, or a description) and link (the real page: docs, PR, pricing page, post), or skip (why nothing needs showing). Then run tandem claims again, and tandem claims --markdown <file> for the list to pin for the user.")
         } else if let markdown {
-            lines.append("Wrote the list for Mike to \(markdown): pin it for him before building the B-roll.")
+            lines.append("Wrote the list for the user to \(markdown): pin it for them before building the B-roll.")
         } else {
-            lines.append("Every claim is answered. tandem claims --markdown <file> writes the list to pin for Mike.")
+            lines.append("Every claim is answered. tandem claims --markdown <file> writes the list to pin for the user.")
         }
         return lines.joined(separator: "\n")
     }
@@ -107,8 +107,8 @@ extension ClaimsResult: ReadableResult {
         return "\(names); camera only for \(Int((claim.bare * 100).rounded()))%"
     }
 
-    /// The list Mike skims before the B-roll is built: each line's time, what
-    /// he says, and what will show it with its link. Plain, with nothing
+    /// The list the user skims before the B-roll is built: each line's time, what
+    /// they say, and what will show it with its link. Plain, with nothing
     /// to decode.
     public func markdownText(title: String) -> String {
         var lines = ["# What goes on screen: \(title)", ""]
@@ -204,7 +204,7 @@ struct ClaimsFile: Codable {
         }
     }
 
-    var about = "Every line Mike says that names something or makes a claim. For each, fill in shot (what will show it as he says it: a file or clip you placed, or a description) and link (the real page: docs, PR, pricing page, post), or skip (why nothing needs showing, like \"he's pointing at the screen recording\"). Leave the rest as it is: tandem claims rewrites it, keeps your answers through later cuts (by the words), and tandem check notes any line that's still bare."
+    var about = "Every line the user says that names something or makes a claim. For each, fill in shot (what will show it as they say it: a file or clip you placed, or a description) and link (the real page: docs, PR, pricing page, post), or skip (why nothing needs showing, like \"they're pointing at the screen recording\"). Leave the rest as it is: tandem claims rewrites it, keeps your answers through later cuts (by the words), and tandem check notes any line that's still bare."
     var revision: Int
     var claims: [Entry]
     /// Answered lines no longer said on the timeline.
@@ -266,7 +266,7 @@ struct ClaimsFile: Codable {
 
 extension TandemService {
     /// Lists the claims, matches the answers in the claims file to them and
-    /// writes the file back (and the list for Mike when asked).
+    /// writes the file back (and the list for the user when asked).
     func claims(_ request: ClaimsRequest) throws -> ClaimsResult {
         let (project, revision) = coordinator.snapshot()
         let (speech, untranscribed) = Self.checkSpeech(project, analysis: analysis)
@@ -282,7 +282,7 @@ extension TandemService {
         if let path = request.markdown {
             let url = outputURL(path)
             guard url.pathExtension.lowercased() == "md" else {
-                throw ServiceError(.badRequest, "Write the list for Mike as a .md file (\(url.lastPathComponent) isn't one): Tandem would take a picture or a video in the folder for media.")
+                throw ServiceError(.badRequest, "Write the list for the user as a .md file (\(url.lastPathComponent) isn't one): Tandem would take a picture or a video in the folder for media.")
             }
             try checkOutput(url, what: "list")
             markdownURL = url
@@ -334,7 +334,7 @@ extension TandemService {
             do {
                 try Data(result.markdownText(title: project.name).utf8).write(to: markdownURL, options: .atomic)
             } catch {
-                throw ServiceError(.unavailable, "Couldn't write the list for Mike to \(markdownURL.path): \(error.localizedDescription)")
+                throw ServiceError(.unavailable, "Couldn't write the list for the user to \(markdownURL.path): \(error.localizedDescription)")
             }
             result.markdown = markdownURL.path
         }

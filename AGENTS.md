@@ -23,9 +23,9 @@ this repo root. It requires macOS 15 or newer and Xcode 26 or newer with Swift 6
 - Keep private footage, API keys, generated apps, caches and build outputs
   out of git. Tests requiring footage, permission grants, live APIs or paid
   generation are opt-in through their existing `TANDEM_*` environment guards.
-- For a feature Mike uses from the keyboard or the mouse, add a scenario to
+- For a feature you use from the keyboard or the mouse, add a scenario to
   `tests/TandemAppTests/EditorBehaviourTests.swift`. `EditorHarness` opens a
-  real editor window offscreen and drives it the way he does (keys through
+  real editor window offscreen and drives it the way you do (keys through
   the keymap, clicks, drags and library drops), so a feature that passes its
   unit tests but no longer works from the UI fails there.
 - A few frame-timing and slow-Vision tests call `skipTimingSensitiveTestOnCI()`:
@@ -33,17 +33,17 @@ this repo root. It requires macOS 15 or newer and Xcode 26 or newer with Swift 6
 - CI runs `tests/ci-test.sh`: a test that fails runs once more, and one that
   passes then shows as a "Flaky on CI" warning on the run. If one keeps
   showing up there, fix it or skip it on CI as above.
-- The privacy audit's longest render tests call `skipSlowPrivacyRenderOnCI()` the
-  same way, with `TANDEM_PRIVACY_RENDER_TESTS=1`: they export whole films and
-  take about half an hour on a shared runner. Run them on tinker-desk.
+- The privacy audit's longest render tests call `skipSlowPrivacyRenderOnCI()`
+  the same way, with `TANDEM_PRIVACY_RENDER_TESTS=1`: they export whole films and
+  take about half an hour on a shared runner. Run them on a Mac with time to spare.
 - `PlaybackCheckTests` draws random small timelines (ends off a frame,
   runs of one-frame freezes, HLG next to SDR, speed changes, transitions at
   the end, 29.97 next to 30 and 60 fps) through the player, stills, export
   and both check readers, and fails when they disagree. It runs six seeds
-  by default (about 2 minutes on tinker-desk; two on CI); `TANDEM_PLAYBACK_SEEDS=50` runs a
+  by default (about 2 minutes on a local Mac; two on CI); `TANDEM_PLAYBACK_SEEDS=50` runs a
   deep one and `TANDEM_PLAYBACK_SEED=<n>` replays a seed it printed. Seeds
   failing for bugs not fixed yet are in its `knownFailures`; take one out
-  with its fix. When a render path changes, run a deep one on tinker-desk. `tests/nightly-playback.sh
+  with its fix. When a render path changes, run a deep one locally. `tests/nightly-playback.sh
   --install` runs it and `TimelinePropertyTests` with many seeds there each
   night, into `~/.cache/tandem-nightly/nights/<date>-<time>/summary.txt` (`nights/latest` is the newest).
 - Preserve the bundle IDs and stable ad-hoc signing requirement in
@@ -75,8 +75,9 @@ this repo root. It requires macOS 15 or newer and Xcode 26 or newer with Swift 6
   with Tandem; it points at `docs/AGENTS.md`. Keep its rules and the
   commands it names current too: SkillCommandTests runs every `tandem`
   command line in it, the README and the agent guide through the CLI's
-  usage check, so a removed or renamed command or option fails there. On Mike's Mac it's linked into
-  `~/.agents/skills` (Codex) and `~/.claude/skills` (Claude Code).
+  usage check, so a removed or renamed command or option fails there.
+  `install.sh` links it into `~/.agents/skills` (Codex) and `~/.claude/skills`
+  (Claude Code).
 - The asset library records licences and credits. Preserve that metadata
   through imports, project use and archives.
 

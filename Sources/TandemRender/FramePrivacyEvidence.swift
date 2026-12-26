@@ -88,7 +88,7 @@ final class FramePrivacyEvidence {
     }
 
     private var capture = Capture.collecting(Sources())
-    private static let attachment = "com.mikerosoft.tandem.privacy.sources"
+    private static let attachment = "com.chandra447.tandem.privacy.sources"
 
     func missing(_ clipID: String) {
         guard case .collecting(var sources) = capture else { return }

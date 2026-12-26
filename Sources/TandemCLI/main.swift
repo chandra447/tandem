@@ -1,13 +1,9 @@
 import Foundation
-import TandemCrashReports
 import TandemRender
 
 // Before anything can load a library that prints to stdout.
 StandardOutput.claim()
 StandardOutput.printStrayLinesForTests(environment: ProcessInfo.processInfo.environment)
-// Crashes of the installed release command only (see CrashReports). After
-// claim(), so nothing it might print lands in an agent's JSON.
-CrashReports.start(component: "cli")
 
 // Not a command: the process a privacy check reads its frames' text in
 // (see TextReaderProcess), on the stdout claim() kept.

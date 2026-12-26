@@ -31,7 +31,7 @@ final class HandbackTests: XCTestCase {
         let status = h.service.status()
         XCTAssertEqual(status.handback?.map(\.name), result.notes.map(\.name))
         XCTAssertTrue(status.readableText.contains("things to look at, handed back and not yet watched: 3 (00:02.000 Angles: ten zooms became two here; 00:40.000 The new shot; 00:50.000 Keep this line?)"), status.readableText)
-        XCTAssertFalse(status.readableText.contains("waiting for Mike's review"), "nothing was edited, so nothing blocks the next round")
+        XCTAssertFalse(status.readableText.contains("waiting for the user's review"), "nothing was edited, so nothing blocks the next round")
     }
 
     /// Next round: what's left, with Mike's comment beside a question as
@@ -51,8 +51,8 @@ final class HandbackTests: XCTestCase {
         XCTAssertNil(listed.recorded)
         XCTAssertEqual(listed.notes.map(\.name), ["Keep this line?"])
         XCTAssertEqual(listed.notes.first?.comments.map(\.text), ["Yes keep it, I like it"], "within 2 s of the stretch")
-        XCTAssertTrue(listed.readableText.hasPrefix("1 thing still waiting for Mike to look at (revision 2)"), listed.readableText)
-        XCTAssertTrue(listed.readableText.contains("  Mike's comment at 00:53.000: \"Yes keep it, I like it\""), listed.readableText)
+        XCTAssertTrue(listed.readableText.hasPrefix("1 thing still waiting for the user to look at (revision 2)"), listed.readableText)
+        XCTAssertTrue(listed.readableText.contains("  the user's comment at 00:53.000: \"Yes keep it, I like it\""), listed.readableText)
 
         let again = try h.service.handback(HandbackRequest(notes: [HandbackNote(at: t(20), name: "Round two")]), context: h.context)
         XCTAssertEqual(again.notes.map(\.name), ["Round two"], "the old round's notes go")
@@ -97,7 +97,7 @@ final class HandbackTests: XCTestCase {
         refused(HandbackNote(at: t(61), name: "Past the end"), "past the end of the timeline (01:00.000)")
         refused(HandbackNote(at: t(10), to: t(8), name: "Backwards"), "ends (00:08.000) before it starts (00:10.000)")
         // The card has to read at a glance: a long name or note is refused, not clipped.
-        refused(HandbackNote(at: t(10), name: "Cold open with the trailer bed, its final hit on the cut into your first line"), "is 77 characters. Mike reads the name off a small card at a glance, so keep it to 40")
+        refused(HandbackNote(at: t(10), name: "Cold open with the trailer bed, its final hit on the cut into your first line"), "is 77 characters. The user reads the name off a small card at a glance, so keep it to 40")
         refused(HandbackNote(at: t(10), name: "Cold open music", note: "Placed at revision 169 from the option 2 preview you picked, about 8 LU under the voices, fading over 0.5 s after the cut."), "is 122 characters. It's one short line under the name")
         XCTAssertTrue(h.session.review.log.notes.isEmpty, "none of them was recorded")
         // 40 and 80 are the limits themselves, not past them.
@@ -219,7 +219,7 @@ final class HandbackGateServiceTests: XCTestCase {
         let handed = try h.service.handback(HandbackRequest(notes: look, reasons: reasons + [HandbackReason(kind: "whiteBlock", at: t(39.6), why: why)]), context: h.context)
         XCTAssertEqual(handed.recorded, 1)
         XCTAssertEqual(handed.overruled, ["whiteBlock at 00:39.600: \(why)"])
-        XCTAssertTrue(handed.readableText.contains("Tell Mike in your message which ones and why"), handed.readableText)
+        XCTAssertTrue(handed.readableText.contains("Tell the user in your message which ones and why"), handed.readableText)
         let row = try XCTUnwrap(h.session.history.records().last)
         XCTAssertEqual(row.kind, .handback)
         XCTAssertNil(row.unchecked, "it was checked")
@@ -261,7 +261,7 @@ final class HandbackGateServiceTests: XCTestCase {
         let handed = try h.service.handback(HandbackRequest(notes: look, unchecked: "the renderer can't read the proxies"), context: h.context)
         XCTAssertEqual(handed.recorded, 1)
         XCTAssertEqual(handed.unchecked, "the renderer can't read the proxies")
-        XCTAssertTrue(handed.readableText.contains("Handed back without Tandem's checks (\"the renderer can't read the proxies\"), which the history keeps. Say so to Mike in your message"), handed.readableText)
+        XCTAssertTrue(handed.readableText.contains("Handed back without Tandem's checks (\"the renderer can't read the proxies\"), which the history keeps. Say so to the user in your message"), handed.readableText)
         let row = try XCTUnwrap(h.session.history.records().last)
         XCTAssertEqual(row.kind, .handback)
         XCTAssertEqual(row.unchecked, "the renderer can't read the proxies")
@@ -331,7 +331,7 @@ final class HandbackCLITests: XCTestCase {
         XCTAssertTrue(refused.stderr.contains("Not handed back. Tandem hasn't checked this round"), refused.stderr)
         let unchecked = try cli.tandem("handback", "--at", "40", "--name", "The new shot", "--unchecked", "no renderer on this Mac", "--author", "claude", in: folder.url)
         XCTAssertEqual(unchecked.status, 0, unchecked.stderr)
-        XCTAssertTrue(unchecked.stdout.contains("Say so to Mike in your message"), unchecked.stdout)
+        XCTAssertTrue(unchecked.stdout.contains("Say so to the user in your message"), unchecked.stdout)
         let history = try cli.tandem("history", in: folder.url)
         XCTAssertTrue(history.stdout.contains("to look at, without the checks: \"no renderer on this Mac\"  (claude)"), history.stdout)
         // The whole request as JSON, as MCP takes it.

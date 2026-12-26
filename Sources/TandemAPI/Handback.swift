@@ -159,14 +159,14 @@ extension HandbackResult: ReadableResult {
     public var readableText: String {
         var lines: [String] = []
         if let recorded {
-            lines.append("Handed back \(recorded == 1 ? "1 thing" : "\(recorded) things") to look at (revision \(revision)). Mike's review chip in Tandem reads \"\(recorded) to look at\": ] steps him through them first, in timeline order, playing each stretch, then through the rest of your highlighted changes. One goes once he's watched its stretch; Mark reviewed clears them all. Tell him in a line that Tandem will walk him through them, rather than listing the times again.")
+            lines.append("Handed back \(recorded == 1 ? "1 thing" : "\(recorded) things") to look at (revision \(revision)). The review chip in Tandem reads \"\(recorded) to look at\": ] steps the user through them first, in timeline order, playing each stretch, then through the rest of your highlighted changes. One goes once they've watched its stretch; Mark reviewed clears them all. Tell the user in a line that Tandem will walk them through them, rather than listing the times again.")
             if recorded > 7 { lines.append("That's a lot for a walkthrough: two to five is the idea, the places that carry the round's risk.") }
             if let unchecked {
-                lines.append("Handed back without Tandem's checks (\"\(CommentEdits.oneLine(unchecked))\"), which the history keeps. Say so to Mike in your message: that this round wasn't checked, and why.")
+                lines.append("Handed back without Tandem's checks (\"\(CommentEdits.oneLine(unchecked))\"), which the history keeps. Say so to the user in your message: that this round wasn't checked, and why.")
             }
             if let overruled, !overruled.isEmpty {
                 let count = overruled.count
-                lines.append("Your reasons answered \(count == 1 ? "a problem" : "\(count) problems") the checks found, as false alarms, which the history keeps: \(overruled.map(CommentEdits.oneLine).joined(separator: "; ")). Tell Mike in your message which ones and why, so he can look.")
+                lines.append("Your reasons answered \(count == 1 ? "a problem" : "\(count) problems") the checks found, as false alarms, which the history keeps: \(overruled.map(CommentEdits.oneLine).joined(separator: "; ")). Tell the user in your message which ones and why, so they can look.")
             }
             if let answered, answered > 0 {
                 lines.append("Your reasons answered \(answered == 1 ? "the 1 note" : "the \(answered) notes") the checks left.")
@@ -175,12 +175,12 @@ extension HandbackResult: ReadableResult {
                 lines.append("These reasons matched no note the checks left, so they did nothing: \(unmatched.joined(separator: "; ")).")
             }
         } else if notes.isEmpty {
-            lines.append("Nothing handed back is waiting (revision \(revision)): Mike has watched them all or marked them reviewed, or nothing was handed back. Hand back with tandem handback '[{\"at\": \"2:45\", \"to\": \"3:10\", \"name\": \"...\"}]' before your final message.")
+            lines.append("Nothing handed back is waiting (revision \(revision)): the user has watched them all or marked them reviewed, or nothing was handed back. Hand back with tandem handback '[{\"at\": \"2:45\", \"to\": \"3:10\", \"name\": \"...\"}]' before your final message.")
             for warning in warnings ?? [] { lines.append("Warning: \(warning)") }
             return lines.joined(separator: "\n")
         } else {
             let waiting = notes.count == 1 ? "1 thing" : "\(notes.count) things"
-            lines.append("\(waiting) still waiting for Mike to look at (revision \(revision)), earliest first. Each goes once he's watched its stretch, so these are what he hasn't got to yet:")
+            lines.append("\(waiting) still waiting for the user to look at (revision \(revision)), earliest first. Each goes once they've watched its stretch, so these are what they haven't got to yet:")
         }
         for note in notes {
             lines.append("")
@@ -188,7 +188,7 @@ extension HandbackResult: ReadableResult {
             lines.append("\(note.id)  \(note.start)-\(note.end)  \(kind) from \(note.author): \(CommentEdits.oneLine(note.name))")
             if let more = note.note, !more.isEmpty { lines.append("  note: \(CommentEdits.oneLine(more))") }
             for comment in note.comments {
-                lines.append("  Mike's comment at \(comment.time): \"\(CommentEdits.oneLine(comment.text))\"")
+                lines.append("  the user's comment at \(comment.time): \"\(CommentEdits.oneLine(comment.text))\"")
             }
         }
         for warning in warnings ?? [] { lines.append("Warning: \(warning)") }
@@ -216,7 +216,7 @@ extension TandemService {
                 if let why = request.unchecked {
                     let reason = CommentEdits.oneLine(why).trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !reason.isEmpty else {
-                        throw ServiceError(.badRequest, "--unchecked needs the reason you're handing back without the checks, for Mike and the history.")
+                        throw ServiceError(.badRequest, "--unchecked needs the reason you're handing back without the checks, for the user and the history.")
                     }
                     uncheckedReason = reason
                 } else {
@@ -299,7 +299,7 @@ extension TandemService {
         }
         if !verdict.unansweredProblems.isEmpty {
             let count = verdict.unansweredProblems.count
-            lines.append("The checks found \(count == 1 ? "a problem" : "\(count) problems"). Fix each one and check again. If one is a false alarm (look at the frames, or listen with tandem clip, first), say what you saw: --reason \"<kind> <time> <why>\" for it, which the history keeps for Mike:")
+            lines.append("The checks found \(count == 1 ? "a problem" : "\(count) problems"). Fix each one and check again. If one is a false alarm (look at the frames, or listen with tandem clip, first), say what you saw: --reason \"<kind> <time> <why>\" for it, which the history keeps for the user:")
             for problem in verdict.unansweredProblems {
                 let when = problem.start == problem.end ? "\(problem.start)" : "\(problem.start)-\(problem.end)"
                 lines.append("  \(problem.kind)  \(when)  \(problem.message)")
@@ -315,7 +315,7 @@ extension TandemService {
                 lines.append("    --reason \"\(note.kind) \(note.start) <why>\"")
             }
         }
-        lines.append("If the checks can't run here, hand back with --unchecked \"<why>\" (JSON unchecked) and tell Mike so in your message.")
+        lines.append("If the checks can't run here, hand back with --unchecked \"<why>\" (JSON unchecked) and tell the user so in your message.")
         return "Not handed back. " + lines.joined(separator: "\n")
     }
 
@@ -330,7 +330,7 @@ extension TandemService {
         let name = CommentEdits.oneLine(given.name).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ServiceError(.badRequest, "Each thing to look at needs a name: a few words saying what's there.") }
         guard name.count <= nameLimit else {
-            throw ServiceError(.badRequest, "\"\(name)\" is \(name.count) characters. Mike reads the name off a small card at a glance, so keep it to \(nameLimit) (a few words, like \"Angles: ten zooms became two\") and put the rest in note.")
+            throw ServiceError(.badRequest, "\"\(name)\" is \(name.count) characters. The user reads the name off a small card at a glance, so keep it to \(nameLimit) (a few words, like \"Angles: ten zooms became two\") and put the rest in note.")
         }
         guard given.at >= .zero else { throw ServiceError(.badRequest, "\"\(name)\" starts before the timeline does (at \(given.at)).") }
         guard given.at <= duration else { throw ServiceError(.badRequest, "\"\(name)\" starts at \(given.at), past the end of the timeline (\(duration)).") }

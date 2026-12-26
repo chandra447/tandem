@@ -52,10 +52,6 @@ public struct MediaLocating: Sendable {
     /// Folders inside Filmora's library whose layout is the same on every
     /// machine.
     static let libraryFolders = ["Download/", "CustomResource/", "Default Effects/", "Installed Effects/", "User Media/"]
-
-    /// Projects from TinkerDesk, the other Mac, keep media under its home
-    /// folder. This rewrite points them at the same place here.
-    public static let tinkerDeskHome = PathRewrite(from: "/Users/mikeysee/", to: NSHomeDirectory() + "/")
 }
 
 /// One `MediaItem` per file for an import. Resolves where each file is

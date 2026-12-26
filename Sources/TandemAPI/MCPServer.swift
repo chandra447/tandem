@@ -256,21 +256,21 @@ public final class MCPServer: @unchecked Sendable {
     ])
 
     static let instructions = """
-    Tandem is Mike's video editor, built for working in turns: you edit, then Mike reviews what you changed in the app, where your edits \
-    stay highlighted until he plays through them or marks them reviewed. Before changing anything, check `status`: if edits are still \
-    waiting for his review, stop and ask him whether to continue with N unreviewed changes. These tools read and edit a .tandem project: the app's copy when the app has it open, \
+    Tandem is a Mac video editor, built for working in turns: you edit, then the user reviews what you changed in the app, where your edits \
+    stay highlighted until they play through them or mark them reviewed. Before changing anything, check `status`: if edits are still \
+    waiting for the user's review, stop and ask the user whether to continue with N unreviewed changes. These tools read and edit a .tandem project: the app's copy when the app has it open, \
     otherwise the file. Start with `timeline` (add words: true to see what's said in each voice clip). Change things with `apply`, a batch \
-    of edit commands applied atomically as one undo step credited to you; label it with what it does (Mike reads the labels), pass \
+    of edit commands applied atomically as one undo step credited to you; label it with what it does (the user reads the labels), pass \
     expectedRevision from the read you based the edit on (not a fresh status right before applying) so you never edit a timeline that \
     changed under you; Tandem finding new media in the folder doesn't count as a change. Try dryRun: true when unsure. `undo` \
     reverts your last edit (count: n for several); only undo your own. `search` finds a phrase's timeline time, `cut` takes words out with both edges in real pauses (never cut \
     words at search times yourself), `pauses` lists silences and `tighten` shortens them (`cut` and `tighten` are dry runs unless apply: true). Look at your work with `frame` and `clip` (a review MP4), and before handing back run `check` with \
     changed: true and fix what it finds (black frames, flickers, green screen that didn't key, B-roll a few frames off a camera cut); its notes (dead air, page changes with no \
-    transition, soft zooms, outro stings and wipes) are judgement calls: fix each or give a reason for it in `handback`. Mike's saved segments (his intro, outro and \
-    calls to action) are in `segments_list` and go in with `segments_insert`. Mike leaves comments on the timeline for the next round \
-    ("cut the umm here"): when he asks you to look at them, `comments` lists them; do each, then remove it with removeMarker in the same \
-    batch. Before your final message, `handback` the two to five places he should look at first (a stretch each, a few words on what's \
-    there): Tandem walks him through them before the rest of your changes, and `handback` alone next round says which he hasn't watched. It refuses \
+    transition, soft zooms, outro stings and wipes) are judgement calls: fix each or give a reason for it in `handback`. The user's saved segments (their intro, outro and \
+    calls to action) are in `segments_list` and go in with `segments_insert`. The user leaves comments on the timeline for the next round \
+    ("cut the umm here"): when they ask you to look at them, `comments` lists them; do each, then remove it with removeMarker in the same \
+    batch. Before your final message, `handback` the two to five places the user should look at first (a stretch each, a few words on what's \
+    there): Tandem walks the user through them before the rest of your changes, and `handback` alone next round says which they haven't watched. It refuses \
     until a rendering `check` (and, if you cut the take, `check` with cuts and listen) has covered your changes since your last edit, and \
     every problem and note they left is fixed or answered in `reasons`, and says what to run. A camera's picture lags its mic: `sync` sets how late (never slip clips by hand for it); `sync` with files lines \
     another angle or an external mic up with the camera by sound and places it. Transcripts, mattes and proxies are \
@@ -512,7 +512,7 @@ enum MCPTools {
     static let all: [Tool] = [
         Tool(
             name: "status", title: "Project status",
-            description: "The project's name, revision, length, unsaved changes, who has it open, undo and redo, background jobs, and agent edits still waiting for Mike's review (reviewPending).",
+            description: "The project's name, revision, length, unsaved changes, who has it open, undo and redo, background jobs, and agent edits still waiting for the user's review (reviewPending).",
             operation: .status, properties: [:], readOnly: true, idempotent: true
         ),
         Tool(
@@ -570,14 +570,14 @@ enum MCPTools {
             operation: .pauses,
             properties: [
                 "min": time("Shortest pause to list. Default 0.6 s."), "from": time("Start of the range."), "to": time("End of the range."),
-                "learn": S.boolean("Read the pauses Mike trimmed himself in this project into his pause taste, and say what it is now, instead of listing pauses."),
-                "taste": S.boolean("Say what his pause taste is, instead of listing pauses.")
+                "learn": S.boolean("Read the pauses the user trimmed themselves in this project into their pause taste, and say what it is now, instead of listing pauses."),
+                "taste": S.boolean("Say what their pause taste is, instead of listing pauses.")
             ],
             readOnly: true, idempotent: true
         ),
         Tool(
             name: "tighten", title: "Tighten pauses",
-            description: "Shortens pauses with frame-aligned ripple deletes that cut the whole take and let B-roll, music and titles follow: by volume as Mike's old Filmora silence detection did (filmora: true, his pick), or by what each pause follows (mike: true for Mike's rules, 0.4 s after a sentence, 0.12 s after a comma, 0.08 s mid-sentence, only pauses of 0.5 s or more; or sentence, comma and mid keeps of your own), or every pause longer than min down to keep. protect leaves pauses containing those times alone; widen: true also widens joins between speech clips that leave less than the keep, from silence in the take either side. Each cut goes in a real pause in the sound of every unmuted take track there, with the keep measured from the words' sound, never through sound no word accounts for (someone off mic, an app, a breath; faint sound with no voice or breath in it, like a foot tapping or a fan, counts as quiet), and only with a clean join; skipped lists the pauses it left alone and why. A dry run that returns the plan and the commands unless apply: true.",
+            description: "Shortens pauses with frame-aligned ripple deletes that cut the whole take and let B-roll, music and titles follow: by volume as the user's old Filmora silence detection did (filmora: true, their pick), or by what each pause follows (mike: true for the user's rules, 0.4 s after a sentence, 0.12 s after a comma, 0.08 s mid-sentence, only pauses of 0.5 s or more; or sentence, comma and mid keeps of your own), or every pause longer than min down to keep. protect leaves pauses containing those times alone; widen: true also widens joins between speech clips that leave less than the keep, from silence in the take either side. Each cut goes in a real pause in the sound of every unmuted take track there, with the keep measured from the words' sound, never through sound no word accounts for (someone off mic, an app, a breath; faint sound with no voice or breath in it, like a foot tapping or a fan, counts as quiet), and only with a clean join; skipped lists the pauses it left alone and why. A dry run that returns the plan and the commands unless apply: true.",
             operation: .tighten,
             properties: [
                 "filmora": S.boolean("Find pauses by volume (under threshold -35 dB and quiet above 4 kHz, for min 0.3 s or more) and cut each to a gap by its kind: mid 0.12 s, clause 0.2 s, sentence 0.4 s, topic 0.8 s (twice buffer), keep left alone. The kind comes from `kinds`, read from the words (Bark's punctuation can't say); a dry run returns every pause with a guess in `pauses`, and apply needs a kind for every one. Not with mike, keep, sentence, comma, mid, midMin or widen."),
@@ -585,15 +585,15 @@ enum MCPTools {
                 "buffer": time("With filmora: half of what a topic pause keeps (twice buffer, split by lead). Default 0.4 s. Other kinds keep their own length."),
                 "kinds": S.array(S.object(["at": time("A time in the pause."), "kind": S.string("mid (0.12 s), clause (0.2 s), sentence (0.4 s, same train of thought), topic (0.8 s, new topic or paragraph) or keep (deliberate: left alone).")], required: ["at", "kind"]), "With filmora: each pause's kind, read from its words (Bark's punctuation can't say). The dry run lists every pause with a guess in `pauses`; apply needs a kind for every one."),
                 "minClip": time("With filmora: the shortest clip a cut may leave; a shorter one gets the pause beside it put back if that adds 1 s or less and it's a sentence or topic pause. Off unless given."),
-                "mike": S.boolean("Mike's older rules, by the transcript: sentence 0.4, comma 0.12, mid 0.08, min 0.5, midMin 0.5. The other fields override them."),
+                "mike": S.boolean("The user's older rules, by the transcript: sentence 0.4, comma 0.12, mid 0.08, min 0.5, midMin 0.5. The other fields override them."),
                 "sentence": time("Keep this much after a word ending . ? or !"),
                 "comma": time("Keep this much after a word ending , ; or : (default: the mid keep)."),
                 "mid": time("Keep this much of a mid-sentence pause."),
                 "midMin": time("Comma and mid-sentence pauses at least this long change, so breaths stay. Default 0.5 s."),
                 "protect": S.array(time("A timeline time."), "Leave the pauses containing these times alone."),
                 "widen": S.boolean("Also widen joins that leave less than the keep, with ripple trims into silence the take has either side (never past a transcribed word)."),
-                "lead": time("What each join leaves before the word after it. Default 0.05 s: the rest of the pause goes on the end of the clip before, so the clip coming in starts a frame or two before Mike speaks, never on his face waiting to talk."),
-                "leadOnly": S.boolean("Cut nothing: roll the take's existing joins so each clip starts lead before his first word, and the clip before runs on through the quiet after its last word. For an edit cut before tighten did this. Only lead, from and to go with it; leads lists every join with its wait and roll."),
+                "lead": time("What each join leaves before the word after it. Default 0.05 s: the rest of the pause goes on the end of the clip before, so the clip coming in starts a frame or two before the user speaks, never on their face waiting to talk."),
+                "leadOnly": S.boolean("Cut nothing: roll the take's existing joins so each clip starts lead before their first word, and the clip before runs on through the quiet after its last word. For an edit cut before tighten did this. Only lead, from and to go with it; leads lists every join with its wait and roll."),
                 "min": time("Pauses at least this long (in the sound) get shortened. Default 0.6 s, or 0.5 s for sentence pauses with the keeps by kind."),
                 "keep": time("How much of every pause to keep. Default 0.15 s. Not with sentence, comma, mid or mike."),
                 "apply": S.boolean("Make the cut. Without it nothing changes."),
@@ -605,7 +605,7 @@ enum MCPTools {
         ),
         Tool(
             name: "cut", title: "Cut words pause to pause",
-            description: "Cuts words out of the whole take (camera, screen and voice; B-roll, music and titles follow) with both edges of each cut in a real pause found in the voice's sound, so nothing that stays is clipped. Use it instead of rippleDeleteRange or cutRanges at search times, which are 30 to 200 ms off the sound. Each stretch is a phrase (found as search finds it; one said more than once needs at) or a timeline start and end. The join keeps 0.4 s after a sentence, round a false start or at the take's start, and Mike's tighter pauses after a comma (0.12 s), mid-sentence (0.08 s) or where only fillers are cut, and both of its sides are judged as check cuts would. A stretch with no pause round it (a filler in running speech) is left in with the reason; a long false start (over 2 s, or falseStart: true) is cut pause to pause even if a word of it comes back. fillers: true also cuts every um, uh, uhm, erm, er, ah, mm and hmm the transcript has between from and to, each like a phrase (so one in running speech is left in, fluent), side-by-side fillers and a filler beside a stretch being cut as one, never one with a protect time in it or its pauses; the result counts found, cut, left in and why, and seconds removed. Cut fillers before tighten. One cutRanges, one undo step. A dry run that returns the plan and the command unless apply: true.",
+            description: "Cuts words out of the whole take (camera, screen and voice; B-roll, music and titles follow) with both edges of each cut in a real pause found in the voice's sound, so nothing that stays is clipped. Use it instead of rippleDeleteRange or cutRanges at search times, which are 30 to 200 ms off the sound. Each stretch is a phrase (found as search finds it; one said more than once needs at) or a timeline start and end. The join keeps 0.4 s after a sentence, round a false start or at the take's start, and the user's tighter pauses after a comma (0.12 s), mid-sentence (0.08 s) or where only fillers are cut, and both of its sides are judged as check cuts would. A stretch with no pause round it (a filler in running speech) is left in with the reason; a long false start (over 2 s, or falseStart: true) is cut pause to pause even if a word of it comes back. fillers: true also cuts every um, uh, uhm, erm, er, ah, mm and hmm the transcript has between from and to, each like a phrase (so one in running speech is left in, fluent), side-by-side fillers and a filler beside a stretch being cut as one, never one with a protect time in it or its pauses; the result counts found, cut, left in and why, and seconds removed. Cut fillers before tighten. One cutRanges, one undo step. A dry run that returns the plan and the command unless apply: true.",
             operation: .cut,
             properties: [
                 "remove": S.array(S.object([
@@ -640,7 +640,7 @@ enum MCPTools {
         ),
         Tool(
             name: "captions", title: "Add word captions",
-            description: "Adds word-by-word captions from the transcripts (a few words at a time, the spoken word highlighted, Mike's shorts style; style plain for white words with no highlight) on a Captions track. A dry run that returns the plan and the commands unless apply: true.",
+            description: "Adds word-by-word captions from the transcripts (a few words at a time, the spoken word highlighted, the user's shorts style; style plain for white words with no highlight) on a Captions track. A dry run that returns the plan and the commands unless apply: true.",
             operation: .captions,
             properties: [
                 "from": time("Only speech after this time."), "to": time("Only speech before this time."),
@@ -659,7 +659,7 @@ enum MCPTools {
         ),
         Tool(
             name: "short", title: "Lay out a 9:16 short",
-            description: "Adds the portrait output format and places every video clip in it the way Mike's shorts look: screen, B-roll and graphics in the top half, the camera in the bottom half with its background, full-frame camera moments filling the frame. The landscape edit is untouched. With copy: true the short becomes its own 1080x1920 project instead, which the app shows portrait. A dry run unless apply: true. Then export with the short preset.",
+            description: "Adds the portrait output format and places every video clip in it the way the user's shorts look: screen, B-roll and graphics in the top half, the camera in the bottom half with its background, full-frame camera moments filling the frame. The landscape edit is untouched. With copy: true the short becomes its own 1080x1920 project instead, which the app shows portrait. A dry run unless apply: true. Then export with the short preset.",
             operation: .short,
             properties: [
                 "apply": S.boolean("Lay it out. Without it nothing changes."),
@@ -676,7 +676,7 @@ enum MCPTools {
             operation: .cards,
             properties: [
                 "markers": S.ids("Marker IDs to put cards at. Default: every section marker after 0:00."),
-                "kicker": S.string("Words beside the number, like Tip, shown as TIP 1 OF 3. Default none, which Mike prefers: leave it off unless he asks."),
+                "kicker": S.string("Words beside the number, like Tip, shown as TIP 1 OF 3. Default none, which the user prefers: leave it off unless they ask."),
                 "duration": time("Every card's length. Default: each fitted to its words, 4 to 7 s; the wipes keep their length."),
                 "track": S.string("Video track ID for the cards. Default Graphics."),
                 "insert": S.boolean("Make room at each marker so the card is a pause and its wipes show the shots either side (the whole take moves). The take is cut in the pause before the section's first word: a marker on a word moves the cut into the pause beside it (up to 0.3 s), so the word isn't clipped, and the plan says so."),
@@ -717,7 +717,7 @@ enum MCPTools {
         ),
         Tool(
             name: "diff", title: "What changed since",
-            description: "What changed on the timeline since a revision, a backup or an export, clip by clip: added, removed, moved, trimmed, and changed settings (transform, gain, keyframes, effects...), with timeline times and track names. Since a revision, it's grouped by edit with who made it (the edit history lasts across restarts). An export is read from the .mp4.tandem snapshot beside it. Use it to find what Mike changed since you last looked, instead of diffing timeline JSON yourself. Pass json: true for each clip before and after.",
+            description: "What changed on the timeline since a revision, a backup or an export, clip by clip: added, removed, moved, trimmed, and changed settings (transform, gain, keyframes, effects...), with timeline times and track names. Since a revision, it's grouped by edit with who made it (the edit history lasts across restarts). An export is read from the .mp4.tandem snapshot beside it. Use it to find what the user changed since you last looked, instead of diffing timeline JSON yourself. Pass json: true for each clip before and after.",
             operation: .diff,
             properties: [
                 "since": S.string("A revision (95), a .tandem file (a backup in .tandem/backups or an export's .mp4.tandem snapshot), or an export (exports/v3.mp4). Paths are absolute or relative to the project folder.")
@@ -760,17 +760,17 @@ enum MCPTools {
         ),
         Tool(
             name: "check", title: "Check for problems",
-            description: "Looks for what Mike would otherwise catch in review: black frames and gaps, one-frame flickers, green screens that didn't key, white blocks that come and go, double jumps (full-frame B-roll starting just after a cut in the take or ending just before one, within 0.75 s, or under 1.5 s of camera between two shots; each problem's fix is the updateClip that runs the shot out to the cut, and commands holds them all), and pictureOffVoice, a camera clip playing its file at a different moment from its take's sound under it (lips out of step), with the slip that fixes it. Notes, which don't fail it, are judgement calls: pictures zoomed past their own pixels; dead air (0.8 s or more of a still picture with nothing said and no sound effect or music swell: cut it, or keep it if the pause earns it); and page changes on the screen recording with no transition (push them if they're pages in an explainer or slides); slivers, clips or gaps between clips on a track shorter than a frame; and on a Short (taller than wide), its first 12 s quoted when they start on a back-reference (\"And...\", \"The other area...\", \"Like I said...\") or a Q&A Short has no question in them (open on the question it answers); pauses heard 0.5 s or longer in the middle of a sentence or after a comma, going by the words as well as the punctuation (close them with tighten filmora over the pause, its kind given as mid in kinds); and a camera clip shown small that isn't pipRight or pipLeft with the cutout on (a framed face box, the cutout off), with the applyLayout that fixes it. Renders the frames small, so a minute takes seconds (privacy reads frames 1920 wide, and can take many minutes: estimate says how long). Run it with changed: true on what you changed before handing back. With cuts: true it checks only for words clipped at cuts, and gives the trims that fix them; listen: true also hears each join. With privacy: true it reads the frames for private text instead. ok is false when it finds a problem.",
+            description: "Looks for what the user would otherwise catch in review: black frames and gaps, one-frame flickers, green screens that didn't key, white blocks that come and go, double jumps (full-frame B-roll starting just after a cut in the take or ending just before one, within 0.75 s, or under 1.5 s of camera between two shots; each problem's fix is the updateClip that runs the shot out to the cut, and commands holds them all), and pictureOffVoice, a camera clip playing its file at a different moment from its take's sound under it (lips out of step), with the slip that fixes it. Notes, which don't fail it, are judgement calls: pictures zoomed past their own pixels; dead air (0.8 s or more of a still picture with nothing said and no sound effect or music swell: cut it, or keep it if the pause earns it); and page changes on the screen recording with no transition (push them if they're pages in an explainer or slides); slivers, clips or gaps between clips on a track shorter than a frame; and on a Short (taller than wide), its first 12 s quoted when they start on a back-reference (\"And...\", \"The other area...\", \"Like I said...\") or a Q&A Short has no question in them (open on the question it answers); pauses heard 0.5 s or longer in the middle of a sentence or after a comma, going by the words as well as the punctuation (close them with tighten filmora over the pause, its kind given as mid in kinds); and a camera clip shown small that isn't pipRight or pipLeft with the cutout on (a framed face box, the cutout off), with the applyLayout that fixes it. Renders the frames small, so a minute takes seconds (privacy reads frames 1920 wide, and can take many minutes: estimate says how long). Run it with changed: true on what you changed before handing back. With cuts: true it checks only for words clipped at cuts, and gives the trims that fix them; listen: true also hears each join. With privacy: true it reads the frames for private text instead. ok is false when it finds a problem.",
             operation: .check,
             properties: [
                 "from": time("Start. Default 0."),
                 "to": time("End. Default the end of the timeline."),
-                "changed": S.boolean("Only the stretches agents changed that are waiting for Mike's review."),
-                "quick": S.boolean("Only the checks that need no rendering: gaps, slivers, double jumps, the same shot twice, pictures off their voice, pictures zoomed past their own pixels, clips levelled to a loudness not measured yet, swells off their section cards, picture-in-picture off style, how a Short opens, talk cut from the take, how much B-roll covers the camera, pauses mid-sentence or longer than Mike leaves them, his face waiting before he speaks, bare claims (lines from claims with nothing over the camera and no skip) and the outro's stings and wipe. No dead air or page changes."),
+                "changed": S.boolean("Only the stretches agents changed that are waiting for the user's review."),
+                "quick": S.boolean("Only the checks that need no rendering: gaps, slivers, double jumps, the same shot twice, pictures off their voice, pictures zoomed past their own pixels, clips levelled to a loudness not measured yet, swells off their section cards, picture-in-picture off style, how a Short opens, talk cut from the take, how much B-roll covers the camera, pauses mid-sentence or longer than the user leaves them, their face waiting before they speak, bare claims (lines from claims with nothing over the camera and no skip) and the outro's stings and wipe. No dead air or page changes."),
                 "cuts": S.boolean("Only the cuts on the speech tracks, from the files' own sound (nothing rendered), never the transcript's times: a clippedWord problem where voice at speech level runs on past a cut before a pause (a consonant's burst, the rest of a word, fluent speech), or the clip's 25 ms beside it is under 9 dB below the speech around it; a marginalJoin note at 9 to 15 dB. cut.margin is that dB; cut.fixKind is trimToPause (a trim into a real pause, 0.08 s quiet in both bands, within 0.5 s, never bringing a cut word back), putBack (the cut of 2 s or less put back) or nothingNearby; cut.fix is the trim. cut.lastWordCut, firstWordCut, fragment and beforeFiller name the word when a cut leaves the sentence wrong however clean it sounds. commands holds them all but the putBack fixes (they bring cut words back, which may have been cut on purpose: apply one on its own once you've heard the join), latest first, to apply with expectedRevision: revision. Run it after cutting the take."),
                 "listen": S.boolean("With cuts (or on its own): render the voice 3 s either side of each join, transcribe it with Bark 3.0 Pro (SpeechAnalyzer without it) and compare it with the take's kept words. A heardCutOff problem where a kept word near the join isn't heard or is heard cut short, or part of a cut word is heard; a heardDifferently note where the mismatch is a short word, filler or near spelling the engine slips on. listened.joins has every join's said and heard text (\" | \" at the join): read them all for anything that doesn't run on. With cuts, a heard join weighs both: a clippedWord whose kept words are all heard whole (and isn't within 6 dB of the speech at the cut), or whose lastWordCut, firstWordCut or beforeFiller word is heard, becomes a heardWhole note; a finding the take's transcript explains is marked slip, with why; a join with both is one clippedWord that says both. About a second a join the first time, cached by the sound rendered after that."),
                 "width": S.integer("How wide frames are rendered for the scan: 64 to 1920, default 384; with privacy 640 to 3840, default 1920, or a format's own width (1080 for a Short)."),
-                "privacy": S.boolean("Only private text a viewer could read: renders frames as export does (blurs in place, from the original files, not proxies), every half second, the first frame of each change in what's on screen and every frame of each transition, and every frame round anything it finds; skips stretches showing only camera footage (with Tandem's own titles and captions), which coverage lists. Reads them with Vision on this Mac (identical frames are read once), and flags emails, phone numbers, addresses, booking references, ID, money, crypto, travel, keys and tokens, notes marked private or awaiting approval, lists of names and QR codes. Each privateText problem has its edges to the frame and a fix: a redact to look at, widen and apply on its own (commands stays empty). readableText notes are stretches of 40 or more readable words a frame to look through as well. Not for every video: when one may well show private information (screen recordings of apps, an inbox, messages, dashboards, terminals, browser tabs, documents), run it with estimate first and ask Mike whether to run it, saying why and how long it would take. A camera-only video doesn't need it, unless something readable is held up to the camera (then all)."),
+                "privacy": S.boolean("Only private text a viewer could read: renders frames as export does (blurs in place, from the original files, not proxies), every half second, the first frame of each change in what's on screen and every frame of each transition, and every frame round anything it finds; skips stretches showing only camera footage (with Tandem's own titles and captions), which coverage lists. Reads them with Vision on this Mac (identical frames are read once), and flags emails, phone numbers, addresses, booking references, ID, money, crypto, travel, keys and tokens, notes marked private or awaiting approval, lists of names and QR codes. Each privateText problem has its edges to the frame and a fix: a redact to look at, widen and apply on its own (commands stays empty). readableText notes are stretches of 40 or more readable words a frame to look through as well. Not for every video: when one may well show private information (screen recordings of apps, an inbox, messages, dashboards, terminals, browser tabs, documents), run it with estimate first and ask the user whether to run it, saying why and how long it would take. A camera-only video doesn't need it, unless something readable is held up to the camera (then all)."),
                 "everyFrame": S.boolean("With privacy: every output frame, which finds text shown for under half a second inside one picture, and takes far longer (over half an hour for 17 minutes of 4K)."),
                 "all": S.boolean("With privacy: read the stretches that show only the camera too."),
                 "estimate": S.boolean("With privacy: check nothing; say how much it would read and skip, and about how long it would take on this Mac, from timing about 10 s of that read."),
@@ -780,7 +780,7 @@ enum MCPTools {
         ),
         Tool(
             name: "sync", title: "Sync picture and sound",
-            description: "Three jobs. With check: measures how far the voice really is from the lips on each camera file (mouth opening against the voice as it plays, on a short sample), says which are more than 30 ms from the 13 ms in-sync footage reads, and gives the delay that fixes each; changes nothing. With delay: a webcam's picture lags its mic (Mike's by about 0.08 s), so lips and voice drift apart; every camera take (or the media files named) shows its picture that much later in the file, in the app, frames, review clips, check and exports, rounded to whole frames of the file (the result's rounded says what it landed on); the sound, the cuts and word times stay put. 0 puts it back as recorded. Never slip clips by hand as well, or the delay doubles. Without delay or files it lists each file's delay and the default new camera takes get. With files (another camera angle, an external mic): lines each up with the camera take by sound, however much of the take it covers, and reports how much further into the file the same moment is (offset, positive when it started first), how far the clocks drift apart over the overlap, and a confidence (unrelated sound scores under 10; under 15 is refused and nothing changes). Then, as one undo step, it puts each file in the camera's take and places it beside the take's clips, linked (placeSynced): an angle on its own track above the camera's (\"Angle 2\"), off until the showAngle edit command shows it over a range, its own sound not placed; a sound file on Voice, with the camera's own sound there moved to a muted \"Camera sound\" track. Matching takes about 20 s for a 46 min camera take, and the lip sync measurement after it about 45 s a picture file.",
+            description: "Three jobs. With check: measures how far the voice really is from the lips on each camera file (mouth opening against the voice as it plays, on a short sample), says which are more than 30 ms from the 13 ms in-sync footage reads, and gives the delay that fixes each; changes nothing. With delay: a webcam's picture lags its mic (the user's by about 0.08 s), so lips and voice drift apart; every camera take (or the media files named) shows its picture that much later in the file, in the app, frames, review clips, check and exports, rounded to whole frames of the file (the result's rounded says what it landed on); the sound, the cuts and word times stay put. 0 puts it back as recorded. Never slip clips by hand as well, or the delay doubles. Without delay or files it lists each file's delay and the default new camera takes get. With files (another camera angle, an external mic): lines each up with the camera take by sound, however much of the take it covers, and reports how much further into the file the same moment is (offset, positive when it started first), how far the clocks drift apart over the overlap, and a confidence (unrelated sound scores under 10; under 15 is refused and nothing changes). Then, as one undo step, it puts each file in the camera's take and places it beside the take's clips, linked (placeSynced): an angle on its own track above the camera's (\"Angle 2\"), off until the showAngle edit command shows it over a range, its own sound not placed; a sound file on Voice, with the camera's own sound there moved to a muted \"Camera sound\" track. Matching takes about 20 s for a 46 min camera take, and the lip sync measurement after it about 45 s a picture file.",
             operation: .sync,
             properties: [
                 "delay": time("How late the picture is against the sound, in seconds (0.08 for 80 ms). 0 puts it back."),
@@ -799,22 +799,22 @@ enum MCPTools {
             readOnly: false
         ),
         Tool(
-            name: "comments", title: "Mike's comments",
-            description: "The comments Mike left on the timeline for you, earliest first: each one's ID, time and what he asked, with what's said a few seconds either side and the clips playing there. Do what each asks, label the edit with what you did, and remove the comment in the same apply batch with {\"removeMarker\": {\"markerID\": \"<id>\"}}. Comments move with ripple edits, so read them again after one.",
+            name: "comments", title: "The user's comments",
+            description: "The comments the user left on the timeline for you, earliest first: each one's ID, time and what they asked, with what's said a few seconds either side and the clips playing there. Do what each asks, label the edit with what you did, and remove the comment in the same apply batch with {\"removeMarker\": {\"markerID\": \"<id>\"}}. Comments move with ripple edits, so read them again after one.",
             operation: .comments, properties: [:], readOnly: true, idempotent: true
         ),
         Tool(
             name: "claims", title: "Proof list: what shows each claim",
-            description: "Every line Mike says on the timeline that names something or makes a checkable claim (a product, company or person, a number, money, a percentage, a version, the docs, a PR, a pricing page, a post): each with an ID, its times, the line, the words that made it a claim and what's on screen over it now (the clips, or camera only). Writes them to <name>.claims.json beside the project, keeping the answers already in it, matched by the line's words so they survive cuts. Fill each in that file: shot (what will show it: a file or clip you placed, or a description) and link (the real page), or skip (why nothing needs showing), then call this again. Run it after the take is placed and cut, answer every claim, and pin the markdown list for Mike before building the B-roll. check notes each bareClaim: on camera full screen with nothing over most of it, and no skip.",
+            description: "Every line the user says on the timeline that names something or makes a checkable claim (a product, company or person, a number, money, a percentage, a version, the docs, a PR, a pricing page, a post): each with an ID, its times, the line, the words that made it a claim and what's on screen over it now (the clips, or camera only). Writes them to <name>.claims.json beside the project, keeping the answers already in it, matched by the line's words so they survive cuts. Fill each in that file: shot (what will show it: a file or clip you placed, or a description) and link (the real page), or skip (why nothing needs showing), then call this again. Run it after the take is placed and cut, answer every claim, and pin the markdown list for the user before building the B-roll. check notes each bareClaim: on camera full screen with nothing over most of it, and no skip.",
             operation: .claims,
             properties: [
-                "markdown": S.string("Also write the list for Mike here, as a .md file (absolute, or relative to the project folder): each line's time, what he says and what will show it, with its link.")
+                "markdown": S.string("Also write the list for the user here, as a .md file (absolute, or relative to the project folder): each line's time, what they say and what will show it, with its link.")
             ],
             readOnly: false, idempotent: true
         ),
         Tool(
             name: "handback", title: "Hand back: what to look at",
-            description: "Hands a round back: the two to five places Mike should look at first, a stretch each with a few words on what's there (and one short line of note for the trade-off, what to listen for, or a question). Mike reads them off a small card at a glance: the name is at most 40 characters and the note at most 80, or the call is refused; the detail goes in your final message. The review chip in Tandem walks him through them before the rest of your highlighted changes, playing each stretch; one goes once he's watched it, Mark reviewed clears them all. They take the place of what you handed back before. Without notes, lists what he hasn't watched yet, with any comment he left beside one (his answer to a question). Call it after check, before your final message, then tell him in a line that Tandem will walk him through them. While your edits wait for review it refuses until, since the last agent edit, a rendering check (not quick) covered every changed stretch with no problems, a check with cuts and listen did the same for any cut in the take, and every note those checks left is fixed or answered in reasons; the refusal lists what to run and each note. unchecked hands back anyway with your reason, kept in the history: say so to Mike.",
+            description: "Hands a round back: the two to five places the user should look at first, a stretch each with a few words on what's there (and one short line of note for the trade-off, what to listen for, or a question). The user reads them off a small card at a glance: the name is at most 40 characters and the note at most 80, or the call is refused; the detail goes in your final message. The review chip in Tandem walks them through them before the rest of your highlighted changes, playing each stretch; one goes once they've watched it, Mark reviewed clears them all. They take the place of what you handed back before. Without notes, lists what they haven't watched yet, with any comment they left beside one (their answer to a question). Call it after check, before your final message, then tell them in a line that Tandem will walk them through them. While your edits wait for review it refuses until, since the last agent edit, a rendering check (not quick) covered every changed stretch with no problems, a check with cuts and listen did the same for any cut in the take, and every note those checks left is fixed or answered in reasons; the refusal lists what to run and each note. unchecked hands back anyway with your reason, kept in the history: say so to the user.",
             operation: .handback,
             properties: [
                 "notes": S.array(S.object([
@@ -822,14 +822,14 @@ enum MCPTools {
                     "to": time("Where it ends. Default 5 s after at."),
                     "name": S.string("A few words on what's there to see, at most 40 characters."),
                     "note": S.string("One short line more, at most 80 characters: the trade-off, what to listen for, or the question."),
-                    "question": S.boolean("True when you want his answer; he leaves a comment there.")
+                    "question": S.boolean("True when you want their answer; they leave a comment there.")
                 ], required: ["at", "name"]), "The things to look at, in any order. An empty list withdraws yours. Leave it out to list what's waiting."),
                 "reasons": S.array(S.object([
                     "kind": S.string("The note's or problem's kind, as the refusal lists it, like deadAir."),
                     "at": time("A time within about a second of the note's stretch."),
                     "why": S.string("Why it stays as it is.")
-                ], required: ["kind", "at", "why"]), "Why each note the checks left stays, for the ones you keep rather than fix, and why a problem you looked at or listened to is a false alarm (kept in the history; tell Mike which)."),
-                "unchecked": S.string("Hand back without the checks, for this reason (kept in the history). Tell Mike so in your message.")
+                ], required: ["kind", "at", "why"]), "Why each note the checks left stays, for the ones you keep rather than fix, and why a problem you looked at or listened to is a false alarm (kept in the history; tell the user which)."),
+                "unchecked": S.string("Hand back without the checks, for this reason (kept in the history). Tell the user so in your message.")
             ],
             readOnly: false, idempotent: true
         ),
@@ -863,7 +863,7 @@ enum MCPTools {
         ),
         Tool(
             name: "screenshot", title: "Screenshot the app",
-            description: "Captures the Tandem app's window, to see what Mike sees. Needs the app open.",
+            description: "Captures the Tandem app's window, to see what the user sees. Needs the app open.",
             operation: .screenshot, properties: ["output": S.string("Save the PNG here instead of returning it.")], readOnly: true
         ),
         Tool(
@@ -881,14 +881,14 @@ enum MCPTools {
         ),
         Tool(
             name: "export", title: "Export the video",
-            description: "Renders the timeline (or a range) with an export preset, loudness-matched to the project target. A preset sets the quality (codec, bitrate, resolution class) and the frame keeps the canvas's shape, so youtube1080 of a 1080x1920 project is 1080x1920. Returns the file path, the size, codec and bitrate used, and the measured loudness. While agent edits wait for Mike's review (status reviewPending), every preset but review refuses, naming them: he checks them first. review exports with a warning, and unreviewed: true makes a check export that isn't for publishing.",
+            description: "Renders the timeline (or a range) with an export preset, loudness-matched to the project target. A preset sets the quality (codec, bitrate, resolution class) and the frame keeps the canvas's shape, so youtube1080 of a 1080x1920 project is 1080x1920. Returns the file path, the size, codec and bitrate used, and the measured loudness. While agent edits wait for the user's review (status reviewPending), every preset but review refuses, naming them: they check them first. review exports with a warning, and unreviewed: true makes a check export that isn't for publishing.",
             operation: .export,
             properties: [
                 "preset": S.string("youtube4k, youtube1080, review or short. Default: the one that fits the canvas, youtube1080 up to 1080 pixels on the short side (1920x1080, 1080x1920), youtube4k above. short renders the portrait format, or the canvas when it's 9:16."),
                 "output": S.string("Where to write the file. Default: exports/<name> r<revision>.mp4."),
                 "from": time("Start of the range."), "to": time("End of the range."),
                 "format": S.string("An alternate output format ID, like portrait."),
-                "unreviewed": S.boolean("Export anyway while agent edits wait for Mike's review: a check export, never one to publish.")
+                "unreviewed": S.boolean("Export anyway while agent edits wait for the user's review: a check export, never one to publish.")
             ],
             readOnly: false
         ),
@@ -932,7 +932,7 @@ enum MCPTools {
         ),
         Tool(
             name: "watch", title: "Wait for a change",
-            description: "Waits until the project moves past a revision (default: now), for example to react when Mike edits in the app. Returns the changes, or changed: false after the timeout.",
+            description: "Waits until the project moves past a revision (default: now), for example to react when the user edits in the app. Returns the changes, or changed: false after the timeout.",
             operation: .watch,
             properties: ["revision": S.integer("Wait for a revision after this one."), "timeout": S.number("Seconds to wait. Default 30, at most 600.")],
             readOnly: true, idempotent: true
@@ -950,7 +950,7 @@ enum MCPTools {
         ),
         Tool(
             name: "assets_search", title: "Find assets",
-            description: "Searches Mike's asset library (music, sound effects, stickers, icons, logos, fonts, stock) by words, kind and source. online: true asks the providers too (Noto emoji, Iconify, SVGL, Fontsource, Pexels, Pixabay); what they find joins the library, so its ID works with assets_use right away.",
+            description: "Searches the user's asset library (music, sound effects, stickers, icons, logos, fonts, stock) by words, kind and source. online: true asks the providers too (Noto emoji, Iconify, SVGL, Fontsource, Pexels, Pixabay); what they find joins the library, so its ID works with assets_use right away.",
             asset: .search,
             properties: [
                 "text": S.string("Words to match, like whoosh or rocket."),
@@ -1007,7 +1007,7 @@ enum MCPTools {
         ),
         Tool(
             name: "segments_list", title: "List saved segments",
-            description: "Mike's saved segments (an intro, an outro, like and subscribe, comment below) in the shared library's Segments folder: each one's name, length, clips, the tracks it goes on and the fields it asks for.",
+            description: "The user's saved segments (an intro, an outro, like and subscribe, comment below) in the shared library's Segments folder: each one's name, length, clips, the tracks it goes on and the fields it asks for.",
             asset: .segments, properties: [:], readOnly: true, idempotent: true
         ),
         Tool(

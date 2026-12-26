@@ -1,8 +1,8 @@
 # <img src="icons/tandem.png" width="32" alt=""> tandem
 
-A video editor that me and my AI agents can both work on
+A Mac video editor that you and your AI agents can both work on.
 
-macOS
+A personal fork of [mikecann/tandem](https://github.com/mikecann/tandem), customized for [chandra447](https://github.com/chandra447).
 
 <!-- media: hero -->
 <!-- ![tandem](docs/hero.png) -->
@@ -10,39 +10,24 @@ macOS
 
 ## What it is
 
-This is the video editor I'm building for my Convex videos to replace Filmora. It's built so my agents can edit the same project as me, through a CLI and an MCP server, while I work in the app.
+Tandem is a native macOS video editor built so an agent can edit the same project you work on, through a CLI and an MCP server, while you use the app. It replaces Filmora for my own video projects.
 
-A project is just a `.tandem` JSON file in the video's folder. Tandem finds the media there, pairs up my Record It camera and screen takes, and does transcripts, waveforms and the cutout in the background.
+A project is just a `.tandem` JSON file in the video's folder. Tandem finds the media there, pairs up camera and screen takes, and builds transcripts, waveforms and the cutout in the background.
 
-![Tandem editing the decision-models video](docs/header.jpg)
+![Tandem editing a project](docs/header.jpg)
 
 ## Get it
 
-Paste this into your AI coding agent (Claude Code, Codex, Cursor...):
-
-> Fork https://github.com/mikecann/tandem to my GitHub account and clone my fork
-> (if I don't use GitHub, or want to keep my copy private, just clone it instead),
-> then make it my own. It's one of Mike Cann's personal tools, so read the README
-> first, change anything specific to his setup to suit mine, then help me get it
-> running.
-
-Heads up, I'm not taking issues or pull requests on this one, so only I can open
-them. It's built around my setup and I don't want to be the one deciding what goes
-in, or accidentally breaking your version when I change something. Fork it and have
-your agent make it your own instead.
-
-### Or set it up by hand
-
 You'll need macOS 15 or newer and Xcode 26 or newer with Swift 6. Some analysis
 features, such as SpeechAnalyzer transcription (the stand-in when Bark can't),
-need macOS 26. SwiftPM fetches the Lottie, FluidAudio and Sentry dependencies
-during the first build. The first transcript downloads the Bark 3.0 Pro model (1.23 GB): in
-the background in the app, while a `tandem` command waits for it and shows its
-progress. Install ffmpeg if you want to
-import formats macOS can't decode, such as WebM (`brew install ffmpeg`).
+need macOS 26. SwiftPM fetches the Lottie and FluidAudio dependencies during
+the first build. The first transcript downloads the Bark 3.0 Pro model (1.23 GB):
+in the background in the app, while a `tandem` command waits for it and shows
+its progress. Install ffmpeg if you want to import formats macOS can't decode,
+such as WebM (`brew install ffmpeg`).
 
 ```bash
-git clone https://github.com/mikecann/tandem.git
+git clone https://github.com/chandra447/tandem.git
 cd tandem
 bash setup_mac.sh
 bash install.sh
@@ -65,10 +50,7 @@ Tandem doesn't read `.env` files or need API keys to edit local media.
 Optional asset providers use macOS Keychain. `tandem assets providers` tells
 you what's missing, and [the asset guide](docs/ASSETS.md) covers setup.
 
-The release app in `~/Applications` (or `/Applications`) and the `tandem`
-command inside it send anonymous crash reports to Sentry: stack traces and
-the Mac's model and macOS version, nothing from your projects or media.
-Debug builds, tests, CI and copies anywhere else send nothing.
+This fork does not include crash reporting. No crash data leaves this Mac.
 
 ## Using it
 
@@ -92,11 +74,10 @@ claude mcp add tandem -- ~/Applications/Tandem.app/Contents/MacOS/tandem mcp
 ```
 
 Old Filmora projects import with `tandem import filmora "Video v3.wfp"`.
-Agent EDLs import with `tandem import edl edit.json --recipe decision-models`.
-That recipe has paths and settings for my Decision Models video, so change
-it for your footage or add your own. The [agent guide](docs/AGENTS.md) is
-the entry point for agents; its topic files in `docs/agents/` have the
-recipes, import options and troubleshooting.
+Agent EDLs import with `tandem import edl edit.json --recipe recipe.json`.
+The recipe is a JSON file that describes your footage and settings. The
+[agent guide](docs/AGENTS.md) is the entry point for agents; its topic files
+in `docs/agents/` have the recipes, import options and troubleshooting.
 
 Stickers, graphics, sounds, music, looks, fonts and saved segments that
 every video reuses live in `~/Movies/Tandem Library`, which Tandem makes
@@ -142,17 +123,13 @@ test, which may install a language model and needs macOS 26.
 | `Sources/TandemImport` | Filmora and EDL importers |
 | `Sources/TandemApp` | The app |
 | `Sources/TandemCLI` | The `tandem` command |
-| `Sources/TandemCrashReports` | Crash reports from the installed release app |
 | `Sources/TandemSpeech` | The viewer's speech-tuned speed change for playback at other speeds |
 | `Sources/TandemBarkCheck` | `tandem-bark-check`, which runs Bark on audio files to score it against other engines |
 | `tests/` | XCTest targets, one per library |
 
-## More tools
-
-You can find my other tools at [mikerosoft.app](https://mikerosoft.app).
-
-MIT licensed. See [LICENSE](LICENSE). Bundled fonts and other third-party
-assets retain their own licences, which ship alongside them.
+Forked from Mike Cann's Tandem under the MIT licence. See [LICENSE](LICENSE).
+Bundled fonts and other third-party assets retain their own licences, which
+ship alongside them.
 
 Models Tandem downloads on first use keep their own licences too, and stay
 beside them in `~/Library/Application Support/Tandem/Models/`:

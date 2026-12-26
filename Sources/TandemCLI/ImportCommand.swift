@@ -20,14 +20,9 @@ struct ImportCommand {
         case "edl":
             try args.expectPositionals(atMost: 2, command: "import")
             guard let recipeName = args.options["recipe"] else {
-                throw UsageError(message: "`tandem import edl` needs --recipe (built in: \(EDLRecipe.builtInNames.joined(separator: ", ")), or a recipe JSON file).")
+                throw UsageError(message: "`tandem import edl` needs --recipe <recipe.json>.")
             }
-            let recipe: EDLRecipe
-            if let builtIn = try EDLRecipe.builtIn(recipeName) {
-                recipe = builtIn
-            } else {
-                recipe = try EDLRecipe.load(from: url(recipeName))
-            }
+            let recipe = try EDLRecipe.load(from: url(recipeName))
             let edl = args.positionals.count > 1 ? url(args.positionals[1]) : nil
             return try await perform(.edl(edl, recipe: recipe), args, json: json)
         case "compare":
@@ -63,7 +58,7 @@ struct ImportCommand {
             output: url(args.options["out"] ?? "."),
             name: args.options["name"],
             searchFolders: args.values("search").map(url),
-            pathRewrites: [MediaLocating.tinkerDeskHome] + rewrites,
+            pathRewrites: rewrites,
             speechLevels: args.has("keep-levels") ? .keepFilmora : .normalize
         )
         let (projectURL, result) = try await request.perform()

@@ -25,7 +25,7 @@ public final class ElevenLabsProvider: AssetProvider, @unchecked Sendable {
         notes: [
             "Output made on a paid plan can be used commercially (ElevenLabs Terms, section on Free and Paid Users).",
             "Sound effects cost 40 credits a second when the duration is set.",
-            "Mike's plan allows 2 requests at once.",
+            "The plan allows 2 requests at once.",
             "The key needs the sound_generation permission for sound effects and music_generation for music."
         ]
     )

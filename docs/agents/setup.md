@@ -73,7 +73,7 @@ sync them by sound and place them on a track of their own. Clips from the
 same camera stay camera takes.
 
 New webcam takes get the camera picture delay (Tandem's setting, 80 ms on
-Mike's Mac) unless Record It already took it out. A take a camera made, with
+this Mac) unless Record It already took it out. A take a camera made, with
 a timecode track (cinema cameras, and REDline's renders of their clips) or a
 make and model in its metadata (phones), records in step and gets none.
 
@@ -91,7 +91,7 @@ A new project takes its frame rate from its camera take (the longest one
 with a picture), so a RED take at 23.976 makes a 23.976 project, and says
 so (`Frame rate: 23.976 fps, the camera take's.`). A rate over 30 is
 divided down to the fastest whole fraction up to 30 (60 to 30, 59.94 to
-29.97, 50 to 25), so Mike's 30 or 60 fps webcam keeps 30. With no camera
+29.97, 50 to 25), so a 30 or 60 fps webcam keeps 30. With no camera
 take, a variable one or one under 23.976, it stays 30. The size stays
 3840x2160 unless `--size` or `--portrait` says otherwise: screen recordings
 and graphics are made for it, and a 1080p camera scales up.
@@ -109,7 +109,7 @@ with its still.
 
 ```
 tandem import filmora <file.wfp> [--out DIR] [--keep-levels]   a Filmora project as a .tandem
-tandem import edl [edl.json] --recipe decision-models [--out DIR]
+tandem import edl [edl.json] --recipe recipe.json [--out DIR]
 tandem import compare <a.tandem> <b.tandem>      how two cuts of one take differ
 ```
 
@@ -128,14 +128,14 @@ levels, on Tandem's meter) with the clip's gain on top.
 
 Only one process owns a project at a time. When the Tandem app has it open,
 the app serves the API and every `tandem` command (and MCP tool call) goes
-through the app, so your edits appear in front of Mike as you make them.
+through the app, so your edits appear in front of the user as you make them.
 When the app is closed, each command opens the `.tandem` file itself, makes
 the change, saves and lets go, usually in a few milliseconds. You don't
 need to care which is happening; `tandem status` tells you.
 
 `tandem serve` opens the project and serves the API headless until you stop
 it with Ctrl-C (it saves on the way out). Use it for a long session with the
-app closed, or to watch changes live. If Mike opens the project in the app
+app closed, or to watch changes live. If the user opens the project in the app
 meanwhile, the app asks `tandem serve` to save and quit, and your next
 command goes through the app instead.
 
@@ -178,7 +178,7 @@ Done after 3.2 s:
 
 With the app closed, the wait opens the project the way `tandem serve`
 does until it's done: other commands still work meanwhile (they go through
-it), and if Mike opens the project in the app, the wait hands it over and
+it), and if the user opens the project in the app, the wait hands it over and
 carries on waiting there. `--timeout` defaults to 600 seconds; when it
 passes the wait says what's still going, and running it again keeps
 waiting. A file nothing makes the thing for (a transcript of a music bed, a
@@ -223,7 +223,7 @@ Started from a video's folder it uses that folder's project. To pin one
 project, or to use it from anywhere:
 
 ```bash
-claude mcp add --scope user tandem -- ~/Applications/Tandem.app/Contents/MacOS/tandem mcp --project "/Users/m5-mike/dev/convex/convex-videos/decision-models/Decision Models.tandem"
+claude mcp add --scope user tandem -- /Users/chandrateja/Applications/Tandem.app/Contents/MacOS/tandem mcp --project "/path/to/video/Video.tandem"
 ```
 
 Every tool that reads or edits a project also takes a `project` argument,
@@ -235,7 +235,7 @@ For Codex, in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.tandem]
-command = "/Users/m5-mike/Applications/Tandem.app/Contents/MacOS/tandem"
+command = "/Users/chandrateja/Applications/Tandem.app/Contents/MacOS/tandem"
 args = ["mcp"]
 ```
 
@@ -263,7 +263,7 @@ and a bearer token are in the project's lock file,
 `<video folder>/.tandem/<name>.lock`:
 
 ```bash
-LOCK="$HOME/dev/convex/convex-videos/decision-models/.tandem/Decision Models.lock"
+LOCK="$HOME/path/to/video/.tandem/Video.lock"
 PORT=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['port'])" "$LOCK")
 TOKEN=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['token'])" "$LOCK")
 curl -s -H "Authorization: Bearer $TOKEN" -H "X-Tandem-Author: claude" \

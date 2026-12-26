@@ -120,7 +120,7 @@ final class RoundsTests: XCTestCase {
         XCTAssertTrue(text.hasPrefix("Launch: 2 review rounds"), text)
         XCTAssertTrue(text.contains("Round 1: handed back"), text)
         XCTAssertTrue(text.contains("at r2 with 3 things to look at, 2 agent edits by claude"), text)
-        XCTAssertTrue(text.contains("Mike: 1 comment, the first 8 min after; 2 trims of the take (4 edits), 2 other edits"), text)
+        XCTAssertTrue(text.contains("The user: 1 comment, the first 8 min after; 2 trims of the take (4 edits), 2 other edits"), text)
         XCTAssertTrue(text.contains("[pauses] Awkward pause mid-sentence here"), text)
         XCTAssertTrue(text.contains("1 agent edit since the last handback, not handed back yet."), text)
     }
@@ -170,7 +170,7 @@ final class RoundsTests: XCTestCase {
         let text = result.readableText
         XCTAssertTrue(text.contains("(2 comments without words: not in the history, a backup or an export's snapshot)"), text)
         XCTAssertTrue(text.contains("Total: 5 comments in 2 of 3 rounds (words for 3; 2 not kept anywhere)"), text)
-        XCTAssertTrue(text.contains("Mike: nothing on the timeline yet"), text)
+        XCTAssertTrue(text.contains("The user: nothing on the timeline yet"), text)
     }
 
     /// Tuned on his real comments: the theme whose words come first wins.

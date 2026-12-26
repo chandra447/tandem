@@ -26,10 +26,10 @@ jobs:
             bash -n "$script"
           done
           bash tests/install-tests.sh
-      # Sentry's xcframeworks (and FluidAudio's) are GitHub release
-      # downloads of several hundred MB. Fetched fresh every run, they failed
-      # with 504s from the runners for hours on 9 Nov 2026 while they
-      # downloaded fine elsewhere, so they're cached, and fetched with retries.
+      # FluidAudio's xcframeworks are GitHub release downloads of several
+      # hundred MB. Fetched fresh every run, they failed with 504s from the
+      # runners for hours on 9 Nov 2026 while they downloaded fine elsewhere,
+      # so they're cached, and fetched with retries.
       - uses: actions/cache@v4
         with:
           path: |

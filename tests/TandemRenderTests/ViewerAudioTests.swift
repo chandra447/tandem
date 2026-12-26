@@ -220,8 +220,10 @@ final class ViewerAudioTests: XCTestCase {
         let media = try TestMedia()
         try wav(media, "chirp.wav", seconds: 10) { i in
             // A rising tone, so the order of the samples matters.
-            let s = Double(i) / 48_000
-            return Float(0.1 * sin(2 * Double.pi * (200 * s + 40 * s * s)))
+            let s: Double = Double(i) / 48_000
+            let phase: Double = 2 * Double.pi * (200 * s + 40 * s * s)
+            let sample: Double = 0.1 * sin(phase)
+            return Float(sample)
         }
         let item = MediaItem(id: "med_chirp", path: "chirp.wav", kind: .audio, role: .music, duration: t(10), hasAudio: true)
         var clip = Clip(id: "clip_chirp", content: .media(mediaID: item.id), start: .zero, duration: t(10))

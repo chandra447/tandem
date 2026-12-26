@@ -577,7 +577,7 @@ public final class TandemService: @unchecked Sendable {
         return result
     }
 
-    /// `tighten` with `filmora`: cut by volume, as Mike's old Filmora
+    /// `tighten` with `filmora`: cut by volume, as the user's old Filmora
     /// silence detection did (`VolumeTightening`).
     func tightenByVolume(_ request: TightenRequest, context: CallContext) async throws -> TightenResult {
         let transcriptOnly: [(String, Bool)] = [
@@ -610,7 +610,7 @@ public final class TandemService: @unchecked Sendable {
             map: map, project: project, folder: folder
         )
         // The kind of every pause is the agent's call, read from the words:
-        // Bark's punctuation can't say (a full stop wherever Mike pauses).
+        // Bark's punctuation can't say (a full stop wherever the user pauses).
         // So the cut only goes in once every pause has one.
         let unread = planned.pauses.filter { $0.kind == nil }
         if request.apply == true, !unread.isEmpty {
@@ -653,7 +653,7 @@ public final class TandemService: @unchecked Sendable {
     }
 
     /// `tighten` with `leadOnly`: no cuts, a roll at each of the take's
-    /// joins so the clip coming in starts `lead` before his first word and
+    /// joins so the clip coming in starts `lead` before their first word and
     /// the pause goes on the end of the clip before (`LeadRoll`).
     func rollLeads(_ request: TightenRequest, context: CallContext) async throws -> TightenResult {
         let others: [(String, Bool)] = [
@@ -696,7 +696,7 @@ public final class TandemService: @unchecked Sendable {
         result.lead = Time(seconds: lead)
         result.leads = found.waits.map { LeadJoin(at: $0.time, wait: $0.wait, roll: $0.roll, words: $0.words) }
         guard !commands.isEmpty else { return result }
-        let label = request.label ?? "Start \(rolled.count) clip\(rolled.count == 1 ? "" : "s") a frame or two before he speaks"
+        let label = request.label ?? "Start \(rolled.count) clip\(rolled.count == 1 ? "" : "s") a frame or two before they speak"
         let applied = try self.apply(
             ApplyRequest(label: label, author: request.author, commands: commands, expectedRevision: revision, dryRun: request.apply != true),
             context: context
@@ -708,7 +708,7 @@ public final class TandemService: @unchecked Sendable {
 
     /// The keeps and minimums a tighten request asks for: one keep for every
     /// pause, or one for each kind of pause (`sentence`, `comma`, `mid`, or
-    /// Mike's rules with `mike`, which the others override).
+    /// the user's rules with `mike`, which the others override).
     func pauseRules(for request: TightenRequest) throws -> TranscriptTools.PauseRules {
         func time(_ seconds: Double?) -> Time? { seconds.map { Time(seconds: $0) } }
         guard request.bySentence else {
@@ -860,8 +860,8 @@ public final class TandemService: @unchecked Sendable {
     /// fewer than `count` steps, or when `author` (the caller) is given and
     /// a step is someone else's, Tandem's media scans aside: on 3 Dec 2026
     /// an agent ran `undo --count 6` meaning its own edits, and the app's
-    /// stack only held Mike's comment, which it undid. Each step is checked
-    /// again as it's taken, so an edit landing in between (Mike nudging a
+    /// stack only held the user's comment, which it undid. Each step is checked
+    /// again as it's taken, so an edit landing in between (the user nudging a
     /// clip) stops it early instead, and `stopped` says why. Without an
     /// author the first step is whatever is on top, and the rest stop at
     /// someone else's edit.
@@ -901,7 +901,7 @@ public final class TandemService: @unchecked Sendable {
             do {
                 // The first step is whatever is on top, as a single undo is.
                 // After it, only that author's steps and Tandem's media
-                // scans; after only scans, anyone's but Mike's. A caller
+                // scans; after only scans, anyone's but the user's. A caller
                 // that named itself only ever gets its own, checked with
                 // each step so an edit landing in between isn't taken.
                 var allowed: ((String) -> Bool)?
@@ -914,7 +914,7 @@ public final class TandemService: @unchecked Sendable {
                 }
                 // Each step only from where the last left the project (the
                 // first from the revision checked above), so an edit, a
-                // media scan or Mike's own undo landing in between stops it
+                // media scan or the user's own undo landing in between stops it
                 // rather than being taken, or shifting what it takes.
                 switch try step(kind, at: done.last?.revision ?? revision, allowing: allowed) {
                 case .done(let next):
@@ -955,7 +955,7 @@ public final class TandemService: @unchecked Sendable {
         return entries.map { ($0.label, $0.author) }
     }
 
-    /// Old files and journals credit Mike as "" as well as "user".
+    /// Old files and journals credit the user as "" as well as "user".
     static func sameAuthor(_ a: String, _ b: String) -> Bool {
         a == b || (EditAuthor.isPerson(a) && EditAuthor.isPerson(b))
     }
@@ -1271,12 +1271,12 @@ public final class TandemService: @unchecked Sendable {
         }
     }
 
-    /// A final export waits for Mike to review agent edits: an agent once
+    /// A final export waits for the user to review agent edits: an agent once
     /// exported the Threadbear launch video four times while its privacy
-    /// blurs still waited for him, and he said "I need to verify all that
+    /// blurs still waited for them, and they said "I need to verify all that
     /// before you export it." It throws, naming them, unless this is a
     /// review copy or a deliberate unreviewed check, which get the warning
-    /// it returns instead. Nil with nothing waiting. Mike's own exports from
+    /// it returns instead. Nil with nothing waiting. The user's own exports from
     /// the app don't come through here.
     func reviewGate(preset: ExportPreset, unreviewed: Bool) throws -> String? {
         let waiting = session.review.log.entries
@@ -1286,12 +1286,12 @@ public final class TandemService: @unchecked Sendable {
         let count = waiting.count == 1 ? "1 agent edit" : "\(waiting.count) agent edits"
         let list = names.joined(separator: "; ")
         if preset.cliName == "review" {
-            return "This review copy shows \(count) Mike hasn't reviewed yet: \(list)."
+            return "This review copy shows \(count) the user hasn't reviewed yet: \(list)."
         }
         if unreviewed {
-            return "Exported with \(count) Mike hasn't reviewed (\(list)): a check export, not one to publish."
+            return "Exported with \(count) the user hasn't reviewed (\(list)): a check export, not one to publish."
         }
-        throw ServiceError(.invalid, "Not exported: \(count) still \(waiting.count == 1 ? "waits" : "wait") for Mike's review in Tandem (\(list)). He checks them first (the review chip walks him through them, or tandem handback names what to look at), then export. For a check export that won't be published, pass --unreviewed (MCP and HTTP unreviewed: true), or use --preset review.")
+        throw ServiceError(.invalid, "Not exported: \(count) still \(waiting.count == 1 ? "waits" : "wait") for the user's review in Tandem (\(list)). The user checks them first (the review chip walks them through them, or tandem handback names what to look at), then export. For a check export that won't be published, pass --unreviewed (MCP and HTTP unreviewed: true), or use --preset review.")
     }
 
     /// A preset by name, or nil for none.

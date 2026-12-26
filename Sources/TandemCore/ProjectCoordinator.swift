@@ -47,7 +47,7 @@ public final class ProjectCoordinator: @unchecked Sendable {
         var afterWarnings: Set<String>?
     }
 
-    private let queue = DispatchQueue(label: "com.mikerosoft.tandem.coordinator")
+    private let queue = DispatchQueue(label: "com.chandra447.tandem.coordinator")
     private var _project: Project
     private var _revision: Int
     private var undoStack: [UndoEntry] = []

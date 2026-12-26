@@ -2,8 +2,8 @@ import Foundation
 
 // The outro's stings and wipe, for `tandem check`.
 //
-// Mike's finished solo videos put the library's "Comment below" segment on
-// screen as he asks for comments, "Like and subscribe" as he asks for
+// the user's finished solo videos put the library's "Comment below" segment on
+// screen as they ask for comments, "Like and subscribe" as they ask for
 // those, and a Convex wipe (or a section card) into the outro: "I want
 // section swipes, particularly the outro, intro, etc." Agents left them out
 // of first cuts round after round, and the rule only lived in the skill,
@@ -36,11 +36,11 @@ extension QualityCheck {
     static let signOffs: [[String]] = [
         ["thanks", "for", "watching"], ["thank", "you", "for", "watching"], ["see", "you", "next", "time"], ["see", "you", "in", "the", "next"],
         ["until", "next", "time"], ["catch", "you"],
-        // How he starts winding up: "anyways, I think that's it for this
+        // How they start winding up: "anyways, I think that's it for this
         // one", "that's all I got for you guys".
         ["that's", "it", "for", "this", "one"], ["thats", "it", "for", "this", "one"], ["that's", "all", "i", "got"], ["thats", "all", "i", "got"],
         ["that's", "it", "for", "today"], ["that's", "all", "for", "today"],
-        // His own goodbye, last in nearly every video, and the word he
+        // Their own goodbye, last in nearly every video, and the word they
         // winds up with ("So yeah, anyways, super early days for Exact").
         ["cheerio"], ["anyways"]
     ]
@@ -84,20 +84,20 @@ extension QualityCheck {
                 // is one ask.
                 if let last = noted, ask.start - last < outroStingReach { continue }
                 noted = ask.start
-                // Mike starts it a moment before the words: 0.2 to 0.8 s
+                // the user starts it a moment before the words: 0.2 to 0.8 s
                 // on Auth v2, 1.50 and Let's Build It.
                 let at = max(.zero, ask.start - outroStingLead)
                 found.append(CheckProblem(
                     kind: .outroSting, start: ask.start, end: ask.end,
-                    message: "No \"\(sting.rawValue)\" segment where he says \"\(ask.words)\": Mike's finished videos put it on screen as he \(what). tandem segments insert \"\(sting.rawValue)\" --at \(at)"
+                    message: "No \"\(sting.rawValue)\" segment where they say \"\(ask.words)\": the user's finished videos put it on screen as they \(what). tandem segments insert \"\(sting.rawValue)\" --at \(at)"
                 ))
             }
         }
-        check(find(commentAsks, in: tokens), .commentBelow, what: "asks for comments")
+        check(find(commentAsks, in: tokens), .commentBelow, what: "ask for comments")
         // Near the end only: Bark heard "like and sub" in the middle of
-        // the Auth v2 demo, where he said nothing of the kind.
+        // the Auth v2 demo, where they said nothing of the kind.
         let subscribing = (find(subscribeAsks, in: tokens) + soleSubscribes(tokens)).filter { end - $0.start <= outroSubscribeReach }
-        check(subscribing.sorted { $0.start < $1.start }, .likeAndSubscribe, what: "asks people to like and subscribe")
+        check(subscribing.sorted { $0.start < $1.start }, .likeAndSubscribe, what: "ask people to like and subscribe")
         return found
     }
 
@@ -125,7 +125,7 @@ extension QualityCheck {
         if quoted.isEmpty { quoted = signOff.words }
         return [CheckProblem(
             kind: .outroWipe, start: cut, end: signOff.end,
-            message: "No wipe into the outro: nothing in the minute before the sign-off (\"\(quoted)...\"), no section card, Convex wipe or wipe transition. Mike wants a section wipe into the outro. tandem segments insert \"Convex wipe\" --at \(at) (the cut at \(cut) goes 0.47 s in)"
+            message: "No wipe into the outro: nothing in the minute before the sign-off (\"\(quoted)...\"), no section card, Convex wipe or wipe transition. The user wants a section wipe into the outro. tandem segments insert \"Convex wipe\" --at \(at) (the cut at \(cut) goes 0.47 s in)"
         )]
     }
 

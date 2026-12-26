@@ -297,11 +297,19 @@ enum CutCheck {
         guard let target = verdict.suggestion, let pause = verdict.pause else { return nil }
         let clip = edge.clip
         let rate = project.settings.frameRate
-        let ideal = (target - edge.mediaTime) / clip.speed
-        let frame = rate.frameDuration.seconds
-        let snapped = [(ideal / frame).rounded(.down), (ideal / frame).rounded(.up)]
-            .filter { pause.contains(edge.mediaTime + $0 * frame * clip.speed) }
-            .min { abs($0 * frame - ideal) < abs($1 * frame - ideal) }
+        let ideal: Double = (target - edge.mediaTime) / clip.speed
+        let frame: Double = rate.frameDuration.seconds
+        let ratio: Double = ideal / frame
+        let candidates: [Double] = [ratio.rounded(.down), ratio.rounded(.up)]
+        let inPause: [Double] = candidates.filter { candidate in
+            let offset: Double = edge.mediaTime + candidate * frame * clip.speed
+            return pause.contains(offset)
+        }
+        let snapped: Double? = inPause.min { lhs, rhs in
+            let lhsDistance: Double = abs(lhs * frame - ideal)
+            let rhsDistance: Double = abs(rhs * frame - ideal)
+            return lhsDistance < rhsDistance
+        }
         let delta = snapped.map { Time.frames(Int64($0), at: rate) } ?? Time(seconds: ideal)
         guard delta != .zero else { return nil }
         let moved = delta.seconds * clip.speed

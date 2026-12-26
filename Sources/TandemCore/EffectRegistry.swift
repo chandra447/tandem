@@ -141,10 +141,10 @@ public struct EffectRegistry: Sendable {
         return loaded
     }
 
-    /// The built-in effects, chosen from what Mike used in 51 Filmora
+    /// The built-in effects, chosen from what the user used in 51 Filmora
     /// projects: the camera grade (contrast, black level, temperature, red
     /// saturation, vignette, sharpen), the PiP drop shadow and border, and
-    /// a few utilities. He never touched colour wheels in Filmora, but
+    /// a few utilities. They never touched colour wheels in Filmora, but
     /// they're what a grade in any other editor starts from, so the Colour
     /// tab has them. No curves yet.
     public static let standard = EffectRegistry(builtIn)
@@ -173,7 +173,7 @@ public struct EffectRegistry: Sendable {
             name: "HSL",
             category: "Colour",
             domain: .video,
-            summary: "Saturation per colour range. Mike's camera grade pulls reds down 7 or 8 to calm skin.",
+            summary: "Saturation per colour range. The user's camera grade pulls reds down 7 or 8 to calm skin.",
             params: ["red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta"].flatMap { colour in
                 [
                     ParamDefinition("\(colour)Hue", "\(colour.capitalized) hue", default: .number(0), min: -100, max: 100, step: 1),
@@ -201,7 +201,7 @@ public struct EffectRegistry: Sendable {
             name: "Vignette",
             category: "Colour",
             domain: .video,
-            summary: "Darkens the edges. Mike's camera grade uses -22 to -37.",
+            summary: "Darkens the edges. The user's camera grade uses -22 to -37.",
             params: [
                 ParamDefinition("amount", "Amount", default: .number(-30), min: -100, max: 100, step: 1),
                 ParamDefinition("size", "Size", default: .number(50), min: 0, max: 100, step: 1),
@@ -213,7 +213,7 @@ public struct EffectRegistry: Sendable {
             name: "Sharpen",
             category: "Colour",
             domain: .video,
-            summary: "Luma sharpening. Mike uses 3 or 4.",
+            summary: "Luma sharpening. The user uses 3 or 4.",
             params: [
                 ParamDefinition("amount", "Amount", default: .number(3), min: 0, max: 10, step: 0.5)
             ]

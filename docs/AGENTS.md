@@ -1,16 +1,15 @@
 # Tandem for agents
 
-Tandem is Mike's video editor. Anything he can do in the app, an agent can
-do through the `tandem` command, the local HTTP API or MCP. All three speak
-the same operations and the same edit commands, and every edit lands in the
-app's undo menu and activity feed under the agent's name.
+Tandem is the user's video editor. Anything they can do in the app, an agent can
+do through the `tandem` command, the local HTTP API or MCP. All three use
+the same operations and edit commands, and every edit lands in the app's undo
+menu and activity feed under the agent's name.
 
-This page is the entry point: setup, how editing works, how to read a
-project, and an index of every command, recipe and topic. It's meant to be
-read whole. For the rest, read only what you need:
+This page is the entry point: setup, editing, reading a project, and an
+index of commands, recipes and topics. Read it whole; after that, only what
+you need:
 
-- `tandem help <command>` (like `tandem help tighten`) gives a command's
-  options and what they do.
+- `tandem help <command>` gives a command's options and what they do.
 - `tandem help <edit command>` (like `tandem help addTransition`) gives an
   edit command's summary, every argument with its type and whether it's
   required (a model like `Transition` opened up one level), and a working
@@ -47,10 +46,10 @@ While working on Tandem itself, `swift build --package-path .` builds it at
   a problem or time out. When you pipe `--json`, use `set -o pipefail` or
   check the `error` key.
 - When the Tandem app has the project open, every command goes through the
-  app, so your edits appear in front of Mike as you make them. When it's
+  app, so your edits appear in front of the user as you make them. When it's
   closed, each command opens the file, edits, saves and lets go. `tandem
   status` says which. `tandem serve` holds the project headless for a long
-  session, and hands it over if Mike opens it in the app.
+  session, and hands it over if the user opens it in the app.
 - Transcripts, mattes and proxies are made in the background by whatever
   holds the project. `tandem wait transcript` (or `matte`, `proxy`, or plain
   `tandem wait`) waits for them, and makes them itself with the app closed.
@@ -84,7 +83,7 @@ merge patches, where `null` removes a field.
 
 **Revisions.** Each commit bumps the project's revision. Read it from
 `status` or `timeline`, and send it back as `expectedRevision` (`tandem
-apply --expect N`): if Mike (or another agent) changed the timeline in the
+apply --expect N`): if the user (or another agent) changed the timeline in the
 meantime the batch is refused with a `staleRevision` error instead of
 editing something you haven't seen. Re-read and try again. `tandem status
 --revision` prints just the number. Take it when you read what you're
@@ -140,7 +139,7 @@ it was, and keeps enough to take the clips back to any revision since.
 (see [agents/review-and-history.md](agents/review-and-history.md#what-changed-and-putting-it-back)).
 It starts when this version of Tandem first opens a project; edits made
 before that, or by an older Tandem, aren't in it. It also keeps the words
-of each comment Mike leaves and a row for each `tandem handback`, which
+of each comment the user leaves and a row for each `tandem handback`, which
 `tandem rounds` reads.
 
 **IDs** are short strings with a prefix: `clip_`, `trk_`, `med_`, `tr_`,
@@ -178,7 +177,7 @@ and what's allowed, and `tandem help <command>` shows the right shape.
 
 ### Tracks
 
-A new project has Mike's usual tracks. Video tracks are listed bottom to
+A new project has the user's usual tracks. Video tracks are listed bottom to
 top in the JSON (`videoTracks[0]` is V1 and draws first); the timeline view
 shows them top to bottom like the app.
 
@@ -254,7 +253,7 @@ follows.
 ## Reading the project
 
 - `tandem status`: revision, who has it open, background jobs, missing
-  fonts and your edits still waiting for Mike's review. Run it first.
+  fonts and your edits still waiting for the user's review. Run it first.
 - `tandem timeline --summary`: one line per track with its clip count, span
   and gaps, plus the markers. Then `tandem timeline --from 1:00 --to 2:00`
   for a part in full (`--words` adds what each voice clip says).
@@ -277,22 +276,22 @@ follows.
   each join and prints what's heard there.
 - `tandem check --privacy`: private text a viewer could read, with a
   `redact` suggestion. When the video may well show something private
-  (screen recordings of Mike's apps, inbox, messages, terminals, browser
-  tabs, documents), run it with `--estimate`, ask Mike in your
-  end-of-turn card whether to run it (why, and how long it takes);
-  not for camera-only videos ([recipe](agents/layout-and-colour.md#find-private-text)).
+  (screen recordings of the user's apps, inbox, messages, terminals, browser
+  tabs, documents), run it with `--estimate` and ask the user in your
+  end-of-turn card whether to run it; not for camera-only videos
+  ([recipe](agents/layout-and-colour.md#find-private-text)).
 - `tandem claims` once the take is cut: every line that names something
   or makes a claim, with what's on screen over it. Answer each in
-  `<name>.claims.json` and pin `--markdown` for Mike before the B-roll
+  `<name>.claims.json` and pin `--markdown` for the user before the B-roll
   ([recipe](agents/broll-and-titles.md#show-what-he-says-the-proof-list)).
 - `tandem handback` before your final message: the two to five places
-  Mike should look at first, which the app walks him through before the
+  the user should look at first, which the app walks them through before the
   rest of your highlighted changes. It refuses until the checks above have
   run on your changes since your last edit, with every problem and note
   they left fixed or answered, and says what to run
   ([details](agents/review-and-history.md#hand-back-what-to-look-at-first)).
-- `tandem diff --since <revision>` for what Mike changed since your last
-  round, and `tandem comments` for the notes he left on the timeline.
+- `tandem diff --since <revision>` for what the user changed since your last
+  round, and `tandem comments` for the notes they left on the timeline.
 
 Source times (`sourceStart`, transcript file times) are the file's own
 timestamps; `ffmpeg -ss` counts from the file's start, so add the stream's
@@ -314,7 +313,7 @@ One line each; `tandem help <command>` has the options and what they do.
 
 | Command | What it's for |
 | --- | --- |
-| `tandem new <path.tandem>` | a project with Mike's tracks and the folder's media (`--portrait` for a short) |
+| `tandem new <path.tandem>` | a project with the user's tracks and the folder's media (`--portrait` for a short) |
 | `tandem rename [<project>] <new name>` | rename a project as the app's project list does (closed projects only) |
 | `tandem status` | revision, owner, jobs, review state (`--revision` for just the number) |
 | `tandem media` | files, clip counts, analysis state (`--refresh` scans the folder; `replace <id> <file>` swaps in a processed copy) |
@@ -325,7 +324,7 @@ One line each; `tandem help <command>` has the options and what they do.
 | `tandem wait [transcript\|matte\|proxy\|jobs\|export]` | wait for background work |
 | `tandem search "<phrase>"` | where a phrase is said |
 | `tandem pauses` | silences between words, and what the sound has in them |
-| `tandem tighten` | shorten pauses (`--filmora --kinds <file>` for Mike's: found by volume, cut by each pause's kind read from the words, the pause on the end of the clip before; `--lead-only` rolls an old edit's joins so no clip opens on his face waiting; dry run without `--apply`) |
+| `tandem tighten` | shorten pauses (`--filmora --kinds <file>` for the user's: found by volume, cut by each pause's kind read from the words, the pause on the end of the clip before; `--lead-only` rolls an old edit's joins so no clip opens on their face waiting; dry run without `--apply`) |
 | `tandem cut "<phrase>"` | cut words with both edges in real pauses (`--range`, `--at`, `--fillers` for every um and uh; dry run without `--apply`) |
 | `tandem join` | join through-edits (dry run without `--apply`) |
 | `tandem captions` | word-by-word captions (dry run without `--apply`) |
@@ -337,18 +336,18 @@ One line each; `tandem help <command>` has the options and what they do.
 | `tandem diff --since <ref>` | what changed since a revision, backup or export |
 | `tandem restore --from <ref>` | put clips back as they were (dry run without `--apply`) |
 | `tandem validate` | check the project for problems |
-| `tandem check` | what Mike would catch in review (`--changed`, `--quick`, `--cuts`, `--listen`), or private text a viewer could read (`--privacy`, when Mike says) |
+| `tandem check` | what the user would catch in review (`--changed`, `--quick`, `--cuts`, `--listen`), or private text a viewer could read (`--privacy`, when the user says) |
 | `tandem sync [<seconds> \| --check \| <file>...]` | how late each camera's picture is, or set it; measure voice against lips on each file; or line another angle or mic up with the camera by sound |
-| `tandem comments` | Mike's timeline comments (`resolve <id>`) |
+| `tandem comments` | the user's timeline comments (`resolve <id>`) |
 | `tandem waiting` | what waits in every project in the folder (comments, handback, edits to review), read light, for tools watching a folder of Shorts |
-| `tandem claims` | the proof list: each line that names something or makes a claim, what's on screen over it, your answer (`--markdown` for Mike) |
-| `tandem handback` | hand a round back: the two to five places Mike should look at first (alone, what he hasn't watched) |
-| `tandem rounds` | how the review went, round by round: Mike's comments by theme and his own trims (`--log <file>` at sign-off) |
+| `tandem claims` | the proof list: each line that names something or makes a claim, what's on screen over it, your answer (`--markdown` for the user) |
+| `tandem handback` | hand a round back: the two to five places the user should look at first (alone, what they haven't watched) |
+| `tandem rounds` | how the review went, round by round: the user's comments by theme and their own trims (`--log <file>` at sign-off) |
 | `tandem frame <time>` | one frame as a PNG |
 | `tandem frames <time>...` | a labelled contact sheet |
 | `tandem screenshot` | the app window (app open only) |
 | `tandem clip <start> <end>` | a review MP4, some tracks, or the sound alone |
-| `tandem export` | the video, loudness matched (`--preset`); refuses while agent edits wait for Mike's review, unless `--preset review` or `--unreviewed` |
+| `tandem export` | the video, loudness matched (`--preset`); refuses while agent edits wait for the user's review, unless `--preset review` or `--unreviewed` |
 | `tandem loudness` | file levels, or the mix over time (`--gains`) |
 | `tandem separate <file> "<prompt>"...` | SAM Audio stems on a rented GPU, for `audio.separation` (costs money) |
 | `tandem effects` | effects, transitions, layouts, animatable parameters |
@@ -378,12 +377,12 @@ maps every command to its HTTP endpoint and MCP tool.
 | [agents/json-output.md](agents/json-output.md) | `--json` shapes for timeline, media, transcript, wait, status, history, diff, clips, restore, apply |
 | [agents/edit-commands.md](agents/edit-commands.md) | batches, an index of every edit command, and what help doesn't say: levels, stickers, keyframe values, gain keyframes, crop units, `insertTime`, transitions and sounds, templates, section cards, joins |
 | [agents/cutting.md](agents/cutting.md) | Tighten pauses; Take out fillers; Cut a phrase; Rough cuts and false starts; Join through-edits; Keep the camera in sync; Add another angle or an external mic |
-| [agents/broll-and-titles.md](agents/broll-and-titles.md) | Show what he says: the proof list (`claims`); Put B-roll over a sentence; Add a title (presets, animations, style); Add a section card |
+| [agents/broll-and-titles.md](agents/broll-and-titles.md) | Show what they say: the proof list (`claims`); Put B-roll over a sentence; Add a title (presets, animations, style); Add a section card |
 | [agents/layout-and-colour.md](agents/layout-and-colour.md) | Set the PiP layout; Zoom into the screen recording; Hide part of the picture (`redact`); Find private text (`check --privacy`); Grade the camera take |
 | [agents/sound.md](agents/sound.md) | Level the voice; Tame the peaks on a quiet mic; Clean up a roomy mic; Check the sound; Put a swoosh on every push |
 | [agents/shorts.md](agents/shorts.md) | Make a short; Caption a short |
 | [agents/assets.md](agents/assets.md) | the asset library and shared library; Credits for the description; Reuse an intro, an outro or a call to action (segments) |
-| [agents/review-and-history.md](agents/review-and-history.md) | `tandem check` and `--cuts` in full; What changed, and putting it back (diff, history, restore); Do Mike's comments; Hand back: what to look at first; How the review went (rounds); Export a review clip; Work alongside Mike |
+| [agents/review-and-history.md](agents/review-and-history.md) | `tandem check` and `--cuts` in full; What changed, and putting it back (diff, history, restore); Do the user's comments; Hand back: what to look at first; How the review went (rounds); Export a review clip; Work alongside the user |
 | [agents/operations-and-troubleshooting.md](agents/operations-and-troubleshooting.md) | every operation's CLI, HTTP and MCP form; Archive a finished video; Relink missing media; Troubleshooting errors |
 
 Each recipe shows the CLI; the MCP tools take the same arguments.

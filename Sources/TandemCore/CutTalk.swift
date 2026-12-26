@@ -3,11 +3,11 @@ import Foundation
 // Talk cut from a take, for `tandem check`.
 //
 // The skill has said "Live demos: cut the mistakes, not the material...
-// keep every point he makes" since 16 Oct 2026, and agents still cut real
+// keep every point they make" since 16 Oct 2026, and agents still cut real
 // lines for length. On the Exact + Convex demo (10 Nov 2026) the first
-// hand-back dropped Mike's opener ("I love Expo. Let's Build It, my vibe
+// hand-back dropped the user's opener ("I love Expo. Let's Build It, my vibe
 // coding app for kids, is built on it"), "very much kind of in the Expo
-// vein", the likes and most of the demo's talk. He asked "Why have you cut
+// vein", the likes and most of the demo's talk. They asked "Why have you cut
 // out the bit about Let's Build It, my initial opener?" and then "you just
 // cut out way too much of me talking". Rules in the skill hadn't stopped
 // it, so the check compares what's kept with the take's transcript and
@@ -15,25 +15,25 @@ import Foundation
 //
 // Noisy is worse than missing here, so what a take always loses isn't
 // counted: retakes (the same words said again just after, or just before),
-// false starts, slips and asides to himself ("let me just redo that bit",
+// false starts, slips and asides to themselves ("let me just redo that bit",
 // "editor's note"), short fragments, and whatever follows the last kept
 // word. Excerpt edits (a social cut keeping a tenth of a talk), Shorts and
 // conversations, where most of the take goes on purpose, aren't checked.
-// Run over the Exact demo's history and Mike's other finished edits, it
-// flagged every line he asked to have back in the first cut, and nothing in
-// the 4:08 cut he shipped.
+// Run over the Exact demo's history and the user's other finished edits, it
+// flagged every line they asked to have back in the first cut, and nothing in
+// the 4:08 cut they shipped.
 
 extension QualityCheck {
     /// A take whose edit keeps less of it than this is an excerpt (a social
     /// cut, a highlight): most of it goes on purpose. The Exact demo's
     /// over-cut first round still kept 24%; the Databased social cut kept 8%.
     public static let cutTalkLeastKept = 0.15
-    /// Talk cut before the first kept word counts as his opener for this
+    /// Talk cut before the first kept word counts as their opener for this
     /// long before it. Earlier is pre-roll: settling in, mic checks.
     public static let cutTalkOpeningReach = Time(seconds: 30)
     /// A cut in the middle needs this many words of real talk, across at
     /// least two sentences, to be noted. Its opener needs fewer, and one
-    /// sentence: the opener is often his own reason for the video.
+    /// sentence: the opener is often their own reason for the video.
     static let cutTalkLeastWords = 8
     static let cutTalkLeastSentences = 2
     static let cutTalkOpeningLeastWords = 4
@@ -45,7 +45,7 @@ extension QualityCheck {
     /// A pause this long ends a sentence the engine didn't punctuate.
     static let cutTalkSentenceGap = Time(seconds: 1)
 
-    /// Phrases that mark a sentence as a slip or an aside to himself or the
+    /// Phrases that mark a sentence as a slip or an aside to themselves or the
     /// crew, not a point: from the Exact demo ("let me just redo that bit",
     /// the window dragging), the Threadbear videos ("editor's note, get rid
     /// of that") and the James interview's set-up chat.
@@ -65,7 +65,7 @@ extension QualityCheck {
         "is", "are", "was", "were", "be", "been", "to", "of", "in", "on", "at", "for", "with", "as", "that", "this", "these", "those",
         "there", "there's", "here", "just", "like", "kind", "sort", "okay", "ok", "yeah", "yes", "well", "really", "very", "can",
         "could", "should", "would", "will", "do", "does", "did", "have", "has", "had", "me", "my", "your", "our", "they", "them",
-        "he", "his", "she", "her", "what", "which", "who", "not", "no", "go", "going", "gonna", "get", "got", "all", "also",
+        "they", "their", "she", "her", "what", "which", "who", "not", "no", "go", "going", "gonna", "get", "got", "all", "also",
         "about", "up", "out", "from", "by", "into", "one", "some", "thing", "things", "um", "uh", "uhm", "er", "erm", "ah",
         "hmm", "mm", "oh"
     ]
@@ -73,7 +73,7 @@ extension QualityCheck {
     /// A note for each cut in `ranges` that takes out whole sentences of
     /// real talk from a take, quoting them. A cut is at the join where the
     /// talk was taken out, so `check --changed` only judges the cuts an
-    /// agent made since Mike's last review, not the ones he made himself.
+    /// agent made since the user's last review, not the ones they made themselves.
     public static func cutTalk(in project: Project, ranges: [TimeRange], speech: Speech) -> [CheckProblem] {
         // A Short is an excerpt by design, and in a conversation the other
         // voices' takes go in and out on purpose.
@@ -148,10 +148,10 @@ extension QualityCheck {
             let clips = [lastKept.flatMap { words[$0].clipID }, words[end].clipID].compactMap { $0 }
             let message: String
             if opening {
-                message = "Talk cut: his opening lines, before the first line kept: \"\(quoted)\" An opener is often his own reason for the video, and the last thing to go. Put it back unless it's a retake, and leave cuts for length to Mike."
+                message = "Talk cut: their opening lines, before the first line kept: \"\(quoted)\" An opener is often their own reason for the video, and the last thing to go. Put it back unless it's a retake, and leave cuts for length to the user."
             } else {
                 let length = String(format: "%.0f", (words[end - 1].end - words[index].start).seconds)
-                message = "Talk cut: \(real.count) sentences of what he says (\(length) s of the take) at this join: \"\(quoted)\" Mike wants every point he makes kept, even over length. Put it back, or name it in the hand-back as a cut he can undo."
+                message = "Talk cut: \(real.count) sentences of what they say (\(length) s of the take) at this join: \"\(quoted)\" the user wants every point they make kept, even over length. Put it back, or name it in the hand-back as a cut they can undo."
             }
             var seen = Set<String>()
             found.append(CheckProblem(kind: .cutTalk, start: at, end: at, message: message, clipIDs: clips.filter { seen.insert($0).inserted }))
@@ -177,7 +177,7 @@ extension QualityCheck {
             guard meaning.count >= cutTalkSentenceWords else { continue }
             let padded = " " + tokens.joined(separator: " ") + " "
             guard !cutTalkAsides.contains(where: { padded.contains(" \($0) ") }) else { continue }
-            // What he says next, kept or not (a retake comes straight
+            // What they say next, kept or not (a retake comes straight
             // after), and what was said just before.
             let after = sentence.upperBound..<min(words.count, sentence.upperBound + max(25, 2 * sentence.count))
             let before = max(0, sentence.lowerBound - 30)..<sentence.lowerBound

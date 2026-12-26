@@ -187,11 +187,11 @@ public enum AppBuild {
         let when = { (date: Date) in DateText.short(date, now: now) }
         var text = "The Tandem app running now (pid \(app.pid), started \(when(app.started))) is an older build than the one installed (built \(when(built))): it runs a file that has since been replaced. "
         if holder == app.pid {
-            text += "It has this project open and answers commands the old way, and Mike is looking at the old build. "
+            text += "It has this project open and answers commands the old way, and the user is looking at the old build. "
         } else {
-            text += "It can't open a project the new build has saved in a newer format: if you opened this one for Mike and it still says \"open in: nothing else\", that's why (the app says \"saved by a newer Tandem\"). "
+            text += "It can't open a project the new build has saved in a newer format: if you opened this one for the user and it still says \"open in: nothing else\", that's why (the app says \"saved by a newer Tandem\"). "
         }
-        text += "Restart it on the new build: if it has none of Mike's projects open, `tandem quit-app` (it saves what's open, and refuses while an export or review clip runs) and open the project again; if it has, ask Mike to click \"Reopen to update\" in its status bar, or to quit and reopen Tandem."
+        text += "Restart it on the new build: if it has none of the user's projects open, `tandem quit-app` (it saves what's open, and refuses while an export or review clip runs) and open the project again; if it has, ask the user to click \"Reopen to update\" in its status bar, or to quit and reopen Tandem."
         return text
     }
 
@@ -237,7 +237,7 @@ public enum AppBuild {
 
     /// A hand-back to a project the app doesn't have open.
     static func notOpenWarning(_ projectURL: URL) -> String {
-        "Nothing has \(projectURL.lastPathComponent) open in the Tandem app, so Mike won't see what you handed back until it is. Open it for him (`open \"\(projectURL.path)\"`) and check that `tandem status` says \"open in: the Tandem app\". If it still says \"nothing else\" a few seconds later, the app couldn't open it: the alert in the app, or a warning in `tandem status`, says why."
+        "Nothing has \(projectURL.lastPathComponent) open in the Tandem app, so the user won't see what you handed back until it is. Open it for them (`open \"\(projectURL.path)\"`) and check that `tandem status` says \"open in: the Tandem app\". If it still says \"nothing else\" a few seconds later, the app couldn't open it: the alert in the app, or a warning in `tandem status`, says why."
     }
 
     // MARK: - libproc

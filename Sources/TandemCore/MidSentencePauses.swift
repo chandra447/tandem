@@ -4,7 +4,7 @@ import Foundation
 //
 // On the Convex Auth v2 video (12 Nov 2026) the first hand-back kept "And I
 // built the entire thing from scratch using. [0.65 s] The latest and
-// greatest convex best principles", and Mike: "There's weird pause here when
+// greatest convex best principles", and the user: "There's weird pause here when
 // it's mid sentence... don't forget mid sentence no big pause."
 // `tighten --filmora` now closes mid-sentence pauses itself (#117), going by
 // the word before the pause, but an edit tightened before that, or by hand,
@@ -13,11 +13,11 @@ import Foundation
 // with a kinds file, its kind set to `mid`, which closes it whatever the
 // words say.
 //
-// Bark's full stops can't be trusted in his fast runs: it wrote "using."
+// Bark's full stops can't be trusted in their fast runs: it wrote "using."
 // there, "OS. | but more on that" and "etc. | so you can" on the same
 // video. So what a pause follows goes by the words either side as well as
 // the punctuation (`SpokenPause.kind`), a little wider than tighten's own
-// reading: the check only flags, and Mike's agent reads each one.
+// reading: the check only flags, and the user's agent reads each one.
 
 /// What a pause between two words follows: the end of a sentence, a comma,
 /// or neither (the middle of a sentence).
@@ -53,7 +53,7 @@ public enum SpokenPause {
             // "etc." ends a sentence only when the next one starts.
             kind = nextIsLower ? .mid : .sentence
         }
-        // Only a full stop is overridden: Bark's slip is a "." where Mike
+        // Only a full stop is overridden: Bark's slip is a "." where the user
         // ran on. A question mark or "!" ("What is it made of?") is meant.
         let fullStop = last.trimmingCharacters(in: closers).hasSuffix(".") && !last.hasSuffix("...")
         if (kind == .mid || (kind == .sentence && fullStop)), neverEnds.contains(bare) { return .mid }
@@ -104,8 +104,8 @@ public enum SpokenPause {
         bare == "i" || bare.hasPrefix("i'")
     }
 
-    /// Words a sentence doesn't end on in Mike's talk: articles and
-    /// possessives, joining words, the prepositions he runs into a list
+    /// Words a sentence doesn't end on in the user's talk: articles and
+    /// possessives, joining words, the prepositions they run into a list
     /// with, and the contractions that open a clause. "to", "for", "on",
     /// "like" and "though" can end one ("I'd love to", "turn it on", "it
     /// works, though"), so they're not here.
@@ -136,14 +136,14 @@ public enum SpokenPause {
         guard !word.isEmpty else { return true }
         if word.hasSuffix("ing") || word.hasSuffix("ed") { return true }
         return [
-            "i", "i'm", "we", "we're", "you", "you're", "they", "they're", "he", "she", "it", "it's", "that's", "what's",
+            "i", "i'm", "we", "we're", "you", "you're", "they", "they're", "they", "she", "it", "it's", "that's", "what's",
             "is", "are", "was", "were", "am", "be", "been", "being", "made", "built", "done", "known", "written", "come", "gone",
-            "what", "which", "who", "where", "that", "this", "these", "those", "them", "me", "us", "him", "her",
+            "what", "which", "who", "where", "that", "this", "these", "those", "them", "me", "us", "them", "her",
         ].contains(word)
     }
 
     /// Lowercase words after a full stop that join on to what came before:
-    /// the engine put the stop in, not Mike.
+    /// the engine put the stop in, not the user.
     static let joiners: Set<String> = [
         "and", "but", "or", "so", "because", "which", "that", "like", "with", "to", "then", "plus", "where", "who", "than", "as",
     ]
@@ -178,7 +178,7 @@ extension QualityCheck {
         /// Every stretch of real quiet in it, the longest included: a click
         /// or a breath can split it.
         public var quiets: [TimeRange]
-        /// From where his voice stops to where it starts again, as he hears
+        /// From where their voice stops to where it starts again, as they hear
         /// it (`GapSound.silence`): a breath or a low bump in it is silence.
         public var silence: TimeRange?
 
@@ -199,7 +199,7 @@ extension QualityCheck {
         /// the longer of the quiet and the transcript's gap. On the Auth v2
         /// video "using. | The latest" was 0.65 s between the words and
         /// 0.19 s of it quiet, the rest a breath (-64 dB over a -80 dB
-        /// room), and Mike heard all of it as a pause.
+        /// room), and the user heard all of it as a pause.
         public var duration: Time { silence?.duration ?? max(quiet, gap.duration) }
         /// All of them, in timeline time.
         public var range: TimeRange {
@@ -269,7 +269,7 @@ extension QualityCheck {
             let range = pause.range
             // Wide enough that the silence and the words either side are in.
             let from = max(.zero, range.start - Time(seconds: 0.5)), to = range.end + Time(seconds: 0.5)
-            let message = "Mid-sentence pause: \(quote(pause)), \(why(pause)). Mike: \"don't forget mid sentence no big pause\". "
+            let message = "Mid-sentence pause: \(quote(pause)), \(why(pause)). The user: \"don't forget mid sentence no big pause\". "
                 + "Close it: \(midSentenceFix(pause, from: from, to: to)) (dry run, then --apply), then check --cuts."
             return CheckProblem(kind: .midSentencePause, start: range.start, end: range.end, message: message, clipIDs: pause.clipIDs)
         }

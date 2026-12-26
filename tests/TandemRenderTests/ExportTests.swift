@@ -184,8 +184,11 @@ final class ExportTests: XCTestCase {
             let white = noise()
             let bright = white - 0.5 * previous
             previous = white
-            let hit = exp(-Double(beat) / 900) * (0.5 * sin(2 * .pi * 180 * Double(beat) / 48_000) + 0.35 * bright)
-            return Float(hit + 0.12 * sin(2 * .pi * 330 * Double(i) / 48_000))
+            let hitEnvelope: Double = exp(-Double(beat) / 900)
+            let hitTone: Double = 0.5 * sin(2 * .pi * 180 * Double(beat) / 48_000)
+            let hit: Double = hitEnvelope * (hitTone + 0.35 * bright)
+            let backing: Double = 0.12 * sin(2 * .pi * 330 * Double(i) / 48_000)
+            return Float(hit + backing)
         }
         try await media.movie("hits.mov", seconds: 6, draw: { TestMedia.fill($1, 0, 0, 0) }, sound: { samples[$0] })
         let item = media.item("med_h", "hits.mov", seconds: 6, audio: true)

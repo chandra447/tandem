@@ -42,7 +42,7 @@ public struct Separator {
             let url = URL(fileURLWithPath: dir).appendingPathComponent("render-box")
             if FileManager.default.isExecutableFile(atPath: url.path) { return url }
         }
-        throw ServiceError(.badRequest, "tandem separate runs SAM Audio on a RunPod GPU through render-box, and render-box isn't installed (~/dev/me/mikerosoft-tools/render-box, ./install.sh).")
+        throw ServiceError(.badRequest, "tandem separate runs SAM Audio on a RunPod GPU through render-box, and render-box isn't installed. Add render-box to PATH or set TANDEM_SEPARATE_RUNNER.")
     }
 
     /// Minutes the pod may live, covering setup, the model download and load

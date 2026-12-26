@@ -79,7 +79,7 @@ final class LowFrameRateTests: XCTestCase {
         XCTAssertEqual(note.end.seconds, 9, accuracy: 0.51)
         XCTAssertEqual(note.clipIDs, ["clip_s"])
         XCTAssertTrue(note.message.contains("about 5 fps"), note.message)
-        XCTAssertTrue(note.message.contains("full screen on his camera"), note.message)
+        XCTAssertTrue(note.message.contains("full screen on their camera"), note.message)
     }
 
     func testAStillScreenAtALowRateLooksTheSameSoItsFine() {

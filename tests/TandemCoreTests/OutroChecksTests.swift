@@ -67,11 +67,11 @@ final class OutroChecksTests: XCTestCase {
         let found = notes(setup)
         XCTAssertEqual(found.map(\.kind), [.outroSting, .outroSting])
         let comment = found[0].message
-        XCTAssertTrue(comment.hasPrefix("No \"Comment below\" segment where he says \"comment down below\""), comment)
+        XCTAssertTrue(comment.hasPrefix("No \"Comment below\" segment where they say \"comment down below\""), comment)
         let asked = word("comment", in: setup)
         XCTAssertEqual(found[0].start, asked)
         XCTAssertTrue(comment.hasSuffix("tandem segments insert \"Comment below\" --at \(asked - t(0.3))"), comment)
-        XCTAssertTrue(found[1].message.contains("\"Like and subscribe\" segment where he says \"like and sub\""), found[1].message)
+        XCTAssertTrue(found[1].message.contains("\"Like and subscribe\" segment where they say \"like and sub\""), found[1].message)
         XCTAssertTrue(CheckProblem.Kind.outroSting.isNote)
     }
 

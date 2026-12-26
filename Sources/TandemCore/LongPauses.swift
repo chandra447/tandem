@@ -1,14 +1,14 @@
 import Foundation
 
-// Pauses longer than Mike leaves them, for `tandem check`.
+// Pauses longer than the user leaves them, for `tandem check`.
 //
 // The mid-sentence note only looked at pauses of 0.5 s or more inside a
 // sentence, and dead air only at a still picture. So on the Examples Page
-// video (19 Nov 2026) two 0.8 s gaps between sentences went back to him
-// with B-roll moving over them, and he called them "awkward silence": "I
+// video (19 Nov 2026) two 0.8 s gaps between sentences went back to them
+// with B-roll moving over them, and they called them "awkward silence": "I
 // have to keep telling you about these silences." Each kind of pause now
-// has a length he leaves and a length from which he'd trim it, learned from
-// his own trims (`PauseTaste`), and a pause past that is a note to tighten
+// has a length they leave and a length from which they'd trim it, learned from
+// their own trims (`PauseTaste`), and a pause past that is a note to tighten
 // or answer.
 
 extension SpokenPause {
@@ -16,7 +16,7 @@ extension SpokenPause {
     /// punctuation before a word that starts sentences ("one of your pages
     /// | it goes from this", "made | I guess"), the transcript may have
     /// missed a full stop, so it's held to a comma's length, not
-    /// mid-sentence's: on the Examples Page edit Mike had signed off, 14 of
+    /// mid-sentence's: on the Examples Page edit the user had signed off, 14 of
     /// the 30 mid-sentence pauses over 0.25 s were these.
     public static func heldKind(before: String, next: String) -> Kind {
         let kind = kind(before: before, next: next)
@@ -25,7 +25,7 @@ extension SpokenPause {
         return starters.contains(word) || openers.contains(word) ? .comma : kind
     }
 
-    /// Words that start a sentence in Mike's run-on speech but can't be in
+    /// Words that start a sentence in the user's run-on speech but can't be in
     /// `starters`, which also reads capitals: "I" always has one.
     static let openers: Set<String> = ["i", "i'm", "i've", "i'll", "i'd", "gonna", "thanks", "thank", "maybe", "obviously", "cheers", "cheerio"]
 }
@@ -43,7 +43,7 @@ extension QualityCheck {
 
     /// Notes for pauses in `ranges` whose silence is at least `taste`'s
     /// flag for their kind, with the `tighten` that takes each to what
-    /// Mike leaves. A pause the mid-sentence note already has is left to
+    /// the user leaves. A pause the mid-sentence note already has is left to
     /// it, and so is a conversation, where a gap is often the other
     /// person's turn.
     public static func longPauses(_ pauses: [HeardPause], taste: PauseTaste, in project: Project, ranges: [TimeRange], speech: Speech) -> [CheckProblem] {
@@ -78,13 +78,13 @@ extension QualityCheck {
             case .comma: what = SpokenPause.kind(before: pause.before, next: pause.after) == .comma ? "after a comma" : "where a new sentence may start"
             case .mid: what = "mid-sentence"
             }
-            let source = rule.learned ? "the middle of \(rule.trims) of his own trims" : "his usual, until he's trimmed \(PauseTaste.fewest) of these"
-            // Every pause in the stretch to what he leaves for this one's
+            let source = rule.learned ? "the middle of \(rule.trims) of their own trims" : "the usual, until they have trimmed \(PauseTaste.fewest) of these"
+            // Every pause in the stretch to what they leave for this one's
             // kind: tighten's own reading of the kind goes by punctuation
             // alone, and a different reading would leave it as it is.
             let tighten = "tandem tighten --from \(from) --to \(to) --keep \(keep(kind)) --min \(String(format: "%.2f", rule.leave + 0.05))"
             let message = "Long pause: \"...\(pause.before) [\(seconds(silence.duration)) of silence] \(pause.after)...\", \(what). "
-                + "Mike leaves \(seconds(Time(seconds: rule.leave))) there (\(source)) and hears \(seconds(Time(seconds: rule.flag))) or more as too long: "
+                + "The user leaves \(seconds(Time(seconds: rule.leave))) there (\(source)) and hears \(seconds(Time(seconds: rule.flag))) or more as too long: "
                 + "\"I have to keep telling you about these silences.\" Tighten it: \(tighten) (a dry run, then --apply), then check --cuts. "
                 + "Keep it only for a beat something on screen needs, and say so with --reason."
             return CheckProblem(kind: .longPause, start: silence.start, end: silence.end, message: message, clipIDs: pause.clipIDs)

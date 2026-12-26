@@ -23,15 +23,15 @@ public final class EpidemicSoundProvider: AssetProvider, @unchecked Sendable {
     public init() {}
 
     public func status() async -> ProviderStatus {
-        ProviderStatus(.stub, "Not set up: Mike hasn't subscribed. Pro (freelance) or Business (Convex employee) is needed for company videos.")
+        ProviderStatus(.stub, "Not set up: add an Epidemic Sound subscription and API key. Pro (freelance) or Business (employee) is needed for company videos.")
     }
 
     public func search(_ query: ProviderQuery) async throws -> [Asset] {
-        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up until Mike subscribes")
+        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up")
     }
 
     public func fetchOriginal(_ asset: Asset, into folder: URL) async throws -> FetchedOriginal {
-        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up until Mike subscribes")
+        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up")
     }
 
     public func licence(for asset: Asset) async throws -> AssetLicence {
@@ -58,15 +58,15 @@ public final class LordiconProvider: AssetProvider, @unchecked Sendable {
     public init() {}
 
     public func status() async -> ProviderStatus {
-        ProviderStatus(.stub, "Not set up: Mike hasn't subscribed to Lordicon PRO.")
+        ProviderStatus(.stub, "Not set up: add a Lordicon PRO subscription and API key.")
     }
 
     public func search(_ query: ProviderQuery) async throws -> [Asset] {
-        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up until Mike subscribes")
+        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up")
     }
 
     public func fetchOriginal(_ asset: Asset, into folder: URL) async throws -> FetchedOriginal {
-        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up until Mike subscribes")
+        throw AssetError.providerUnavailable(provider: displayName, reason: "not set up")
     }
 
     public func licence(for asset: Asset) async throws -> AssetLicence {

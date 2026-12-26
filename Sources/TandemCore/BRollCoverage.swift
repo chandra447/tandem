@@ -5,17 +5,17 @@ import Foundation
 // The skill says the first hand-back has everything in, "the cut plus
 // B-roll, sound effects and music, never a dialogue-only cut first", and
 // agents still hand back a talking head. On the Exact + Convex demo (10 Nov
-// 2026) the first round had two shots over 36 s of Mike on camera, none
-// on what he named (Let's Build It, Expo's post, Exact's README), and he
-// asked "How come you aren't adding the B-roll as usual?" His finished solo
-// edits cover 35% (Threadbear launch) to 86% (Convex 1.49) of the time he's
+// 2026) the first round had two shots over 36 s of the user on camera, none
+// on what they named (Let's Build It, Expo's post, Exact's README), and they
+// asked "How come you aren't adding the B-roll as usual?" Their finished solo
+// edits cover 35% (Threadbear launch) to 86% (Convex 1.49) of the time they are
 // on camera full screen, at seven to nine shots a minute of it; that round
 // covered 19%. So the check measures it, as a note: how much B-roll a
 // stretch wants is a judgement call, but none at all never is.
 
 extension QualityCheck {
     /// Less of the camera full screen than this with anything over it is
-    /// little B-roll. Mike's least covered finished solo edit is 35%.
+    /// little B-roll. The user's least covered finished solo edit is 35%.
     public static let brollLeastCovered = 0.25
     /// The camera has to be full screen this long in the stretches checked
     /// for the note: a short change, or an edit that's mostly a screen
@@ -91,9 +91,9 @@ extension QualityCheck {
         if shots.isEmpty {
             message = "No B-roll: \(onCamera) on camera full screen and nothing shown over any of it."
         } else {
-            message = "Little B-roll: \(percent(share)) of the \(onCamera) on camera full screen has anything over it (\(shots.count) shot\(shots.count == 1 ? "" : "s")). Mike's finished talking edits cover 35 to 85%."
+            message = "Little B-roll: \(percent(share)) of the \(onCamera) on camera full screen has anything over it (\(shots.count) shot\(shots.count == 1 ? "" : "s")). The user's finished talking edits cover 35 to 85%."
         }
-        message += " The first hand-back has everything in: show what he names as he says it (the product, the post, the page)."
+        message += " The first hand-back has everything in: show what they name as they say it (the product, the post, the page)."
         if !stretches.isEmpty { message += " Longest bare: " + stretches.joined(separator: "; ") }
         return [CheckProblem(kind: .littleBRoll, start: first, end: last, message: message, clipIDs: longest.first.map { [$0.clipID] } ?? [])]
     }

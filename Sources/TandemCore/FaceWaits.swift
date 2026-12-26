@@ -1,6 +1,6 @@
 import Foundation
 
-// Joins where Mike's face waits to talk, for `tandem tighten --lead-only`
+// Joins where the user's face waits to talk, for `tandem tighten --lead-only`
 // and `tandem check`.
 //
 // Reviewing the "Let's Build It technical" video (13 Nov 2026): "often what
@@ -10,7 +10,7 @@ import Foundation
 // frames before the speech starts... you should add that extra time onto
 // the end of the previous clip." `tighten` and `cut` now leave the pause on
 // the outgoing side (`LeadIn` in TandemMedia), but an edit cut before that,
-// or by hand, still has clips that open on him waiting. Here the model side:
+// or by hand, still has clips that open on them waiting. Here the model side:
 // which joins can be rolled, and the check's notes once the sound says how
 // long each one waits.
 
@@ -139,7 +139,7 @@ extension QualityCheck {
         return false
     }
 
-    /// How long one join's clip runs before his first word, heard in the
+    /// How long one join's clip runs before their first word, heard in the
     /// take's sound, and the roll that moves the pause onto the clip before.
     public struct FaceWait: Equatable, Sendable {
         public var time: Time
@@ -163,7 +163,7 @@ extension QualityCheck {
         }
     }
 
-    /// A clip that runs longer than this before his first word shows his
+    /// A clip that runs longer than this before their first word shows their
     /// face waiting (`LeadIn.longestWait` in TandemMedia, which this
     /// module can't see).
     public static let faceWaitLongest = 0.1
@@ -171,18 +171,18 @@ extension QualityCheck {
     /// The most a check lists; past that it says how many more.
     static let faceWaitsListed = 40
 
-    /// Notes for joins in `ranges` where the camera shows him for more than
-    /// `longest` before he speaks, each with the roll that fixes it.
+    /// Notes for joins in `ranges` where the camera shows them for more than
+    /// `longest` before they speak, each with the roll that fixes it.
     public static func faceWaits(_ waits: [FaceWait], in project: Project, ranges: [TimeRange], longest: Time) -> [CheckProblem] {
         let found = waits.filter { wait in
             wait.wait > longest && ranges.contains { $0.start <= wait.time && wait.time <= $0.end }
                 && faceShown(in: project, from: wait.time, to: wait.time + wait.wait)
         }.sorted { $0.time < $1.time }
         guard !found.isEmpty else { return [] }
-        func quote(_ wait: FaceWait) -> String { wait.words.isEmpty ? "his first word" : "\"\(wait.words)\"" }
+        func quote(_ wait: FaceWait) -> String { wait.words.isEmpty ? "their first word" : "\"\(wait.words)\"" }
         var notes = found.prefix(faceWaitsListed).map { wait -> CheckProblem in
             let from = wait.time - Time(seconds: 0.5), to = wait.time + Time(seconds: 0.5)
-            var message = "Face waits \(seconds(wait.wait)) before \(quote(wait)). Mike: start the clip a frame or two before he speaks, and put the pause on the end of the clip before. "
+            var message = "Face waits \(seconds(wait.wait)) before \(quote(wait)). The user: start the clip a frame or two before they speak, and put the pause on the end of the clip before. "
             if let roll = wait.roll {
                 message += "The fix rolls the cut \(seconds(roll)) later (or tandem tighten --lead-only --from \(max(.zero, from)) --to \(to) --apply)."
             } else {
@@ -197,7 +197,7 @@ extension QualityCheck {
         if let first = rest.first, let last = rest.last {
             notes.append(CheckProblem(
                 kind: .faceWaits, start: first.time, end: last.time + last.wait,
-                message: "\(rest.count) more join\(rest.count == 1 ? "" : "s") where his face waits to talk, \(found.count) in all. tandem tighten --lead-only --apply rolls every one.",
+                message: "\(rest.count) more join\(rest.count == 1 ? "" : "s") where their face waits to talk, \(found.count) in all. tandem tighten --lead-only --apply rolls every one.",
                 clipIDs: first.clipIDs
             ))
         }
@@ -217,7 +217,7 @@ extension QualityCheck {
     }
 
     /// The take's camera is the top picture at `time` that covers the frame
-    /// or shows him: nothing opaque and full-frame over it, and no card.
+    /// or shows them: nothing opaque and full-frame over it, and no card.
     static func cameraOnTop(in project: Project, at time: Time) -> Bool {
         for track in project.videoTracks.reversed() where !track.hidden {
             guard let clip = track.clip(at: time), clip.enabled else { continue }

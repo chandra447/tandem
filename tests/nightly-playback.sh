@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tinker Desk's nightly deep run of Tandem's randomized tests: the playback
+# A nightly deep run of Tandem's randomized tests: the playback
 # check (PlaybackCheckTests: random timelines drawn through the player,
 # stills, export and both check readers, which must agree) and the timeline
 # property tests (TimelinePropertyTests: random edit sequences through the
@@ -8,7 +8,7 @@
 # it found in nights/<date>-<time>/summary.txt
 # (nights/latest is the newest).
 #
-#   tests/nightly-playback.sh --install     on Tinker Desk: clones main and adds a LaunchAgent for 01:00
+#   tests/nightly-playback.sh --install     clones this fork and adds a LaunchAgent for 01:00
 #   tests/nightly-playback.sh --uninstall   takes the LaunchAgent, the clone and the nights away
 #   tests/nightly-playback.sh run           a night now, in the clone it's run from
 #
@@ -19,18 +19,13 @@
 # many seeds run.
 set -uo pipefail
 base="$HOME/.cache/tandem-nightly"
-label=com.mikerosoft.tandem.nightly-playback
+label=com.chandra447.tandem.nightly-playback
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 case "${1:-}" in
   --install)
     mkdir -p "$base/nights" "$HOME/Library/LaunchAgents"
-    [ -d "$base/src/.git" ] || git clone -q https://github.com/mikecann/tandem.git "$base/src" || exit 1
-    # Through Desk Runner (~/.local/bin/desk), as threadbear's nightly-fuzz.sh
-    # does: on macOS 27 a process launchd starts itself can't write in
-    # folders other runs made, while Desk Runner's can. The fetch happens
-    # here rather than in the script, as bash reads a script while it runs
-    # it; a failed fetch runs last night's copy.
+    [ -d "$base/src/.git" ] || git clone -q https://github.com/chandra447/tandem.git "$base/src" || exit 1
     cat >"$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -39,7 +34,8 @@ case "${1:-}" in
   <key>Label</key><string>$label</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/python3</string><string>$HOME/.local/bin/desk</string>
+    <string>/bin/bash</string>
+    <string>-c</string>
     <string>cd "$base/src" &amp;&amp; { git fetch -q origin main &amp;&amp; git reset -q --hard FETCH_HEAD; exec /bin/bash tests/nightly-playback.sh run; }</string>
   </array>
   <key>StartCalendarInterval</key><dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>0</integer></dict>

@@ -720,10 +720,10 @@ struct CLI {
         let size = (longest.width ?? 0) >= 3840 ? "4K " : ""
         let article = String(minutes).hasPrefix("8") || minutes == 11 || minutes == 18 ? "an" : "a"
         let length = minutes >= 1 ? " (this one is \(article) \(minutes)-minute \(size)take)" : ""
-        return "Start the cutout matte now: Mike's PiP is pipRight with the cutout, and Tandem mattes the whole camera file before the cutout shows, "
+        return "Start the cutout matte now: the usual PiP is pipRight with the cutout, and Tandem mattes the whole camera file before the cutout shows, "
             + "which takes hours for a long 4K take\(length). Once the take is placed, put one camera clip in pipRight "
             + "(tandem apply '{\"applyLayout\": {\"clipIDs\": [\"<camera clip>\"], \"preset\": \"pipRight\"}}') and the app starts it. "
-            + "Don't frame his face in a box while it runs."
+            + "Don't frame the user's face in a box while it runs."
     }
 
     private func serve(_ args: Arguments) async throws -> Int32 {
@@ -940,7 +940,7 @@ struct CLI {
         let listed = try await client.call(CommentsRequest())
         let known = Set(listed.comments.map(\.id))
         if let stranger = ids.first(where: { !known.contains($0) }) {
-            throw UsageError(message: "\(stranger) isn't one of Mike's comments. tandem comments lists them.")
+            throw UsageError(message: "\(stranger) isn't one of the user's comments. tandem comments lists them.")
         }
         let chosen = all ? listed.comments.map(\.id) : ids
         guard !chosen.isEmpty else {
@@ -1066,7 +1066,7 @@ enum Signals {
 
     static func wait(for signals: [Int32], or trigger: Trigger? = nil) async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let queue = DispatchQueue(label: "com.mikerosoft.tandem.signals")
+            let queue = DispatchQueue(label: "com.chandra447.tandem.signals")
             let once = SignalOnce()
             // Ignore the default handling so the sources below see the signal.
             let sources = signals.map { number -> DispatchSourceSignal in

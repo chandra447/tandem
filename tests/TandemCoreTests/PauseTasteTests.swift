@@ -108,7 +108,7 @@ final class PauseTasteTests: XCTestCase {
         XCTAssertEqual(found.map(\.start), [t(67.7), t(70.0)])
         XCTAssertTrue(CheckProblem.Kind.longPause.isNote)
         guard let message = found.first?.message else { return }
-        XCTAssertTrue(message.hasPrefix("Long pause: \"...software engineering land. [0.84 s of silence] Over the past year...\", after a sentence. Mike leaves 0.35 s there"), message)
+        XCTAssertTrue(message.hasPrefix("Long pause: \"...software engineering land. [0.84 s of silence] Over the past year...\", after a sentence. The user leaves 0.35 s there"), message)
         XCTAssertTrue(message.contains("tandem tighten --from 01:07.600 --to 01:08.640 --keep 0.35 --min 0.40"), message)
     }
 
@@ -120,7 +120,7 @@ final class PauseTasteTests: XCTestCase {
         let found = notes([pause("whatnot for that", "framework right", at: 38, silence: 0.32)], taste: taste)
         XCTAssertEqual(found.map(\.kind), [.longPause])
         guard let note = found.first else { return }
-        XCTAssertTrue(note.message.contains("Mike leaves 0.15 s there (the middle of 5 of his own trims)"), note.message)
+        XCTAssertTrue(note.message.contains("The user leaves 0.15 s there (the middle of 5 of their own trims)"), note.message)
     }
 
     func testAPauseTheMidSentenceNoteHasIsLeftToIt() {

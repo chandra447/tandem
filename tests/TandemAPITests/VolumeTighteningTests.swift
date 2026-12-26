@@ -12,9 +12,11 @@ final class VolumeTighteningTests: XCTestCase {
 
     func testASilenceIsEveryFrameUnderTheThresholdForTheMinimum() {
         // 5 ms frames: loud, 0.6 s quiet, loud, 0.3 s quiet, loud, nothing playing.
-        let frames: [Float?] = Array(repeating: -10, count: 10) + Array(repeating: -50, count: 120)
-            + Array(repeating: -10, count: 10) + Array(repeating: -50, count: 60)
-            + Array(repeating: -10, count: 10) + Array(repeating: nil, count: 200)
+        let loud: [Float?] = Array(repeating: -10, count: 10)
+        let quietLong: [Float?] = Array(repeating: -50, count: 120)
+        let quietShort: [Float?] = Array(repeating: -50, count: 60)
+        let silent: [Float?] = Array(repeating: nil, count: 200)
+        let frames: [Float?] = loud + quietLong + loud + quietShort + loud + silent
         let found = VolumeTightening.silences(frames, start: 1, frame: 0.005, threshold: -35, minimum: 0.5)
         XCTAssertEqual(found.count, 1, "the 0.3 s one is under the minimum, and where nothing plays isn't silent")
         XCTAssertEqual(found[0].lowerBound, 1.05, accuracy: 1e-9)

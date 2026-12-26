@@ -266,9 +266,9 @@ extension CommandSchema {
 
     static let transform = S.object([
         "position": S.ref("Point"),
-        "scale": S.number("1 fits the canvas; Mike's PiP is 0.5."),
+        "scale": S.number("1 fits the canvas; the user's PiP is 0.5."),
         "rotation": S.number("Degrees clockwise."),
-        "flipped": S.boolean("Mirrored left to right about its centre. pipLeft sets it on the camera so Mike faces into the frame.")
+        "flipped": S.boolean("Mirrored left to right about its centre. pipLeft sets it on the camera so the user faces into the frame.")
     ])
 
     static let crop = S.object([
@@ -354,7 +354,7 @@ extension CommandSchema {
     ])
 
     static let graphicContent = S.object([
-        "template": S.string("sectionCard (Mike's section card), the only graphic Tandem draws. Any other template draws nothing, and the render warns."),
+        "template": S.string("sectionCard (the user's section card), the only graphic Tandem draws. Any other template draws nothing, and the render warns."),
         "props": S.map(S.ref("ParamValue"), "A sectionCard takes title, subtitle, number (like \"01\"), total (sections, for the progress bars; 0 hides them), kicker (\"Section\" or \"Tip\", shown as SECTION 1 OF 3), cursor (false turns off the text cursor blinking after the title; on by default), and colours accent (first band, chip, subtitle, lit bars, cursor), band2, band3 and background. Missing words are left off; colours default to Convex's yellow, red and purple on #141418."),
         "propsJSON": S.string()
     ], required: ["template"])
@@ -655,7 +655,7 @@ extension CommandSchema {
                 "markerIDs": S.ids("Markers to put cards at, any kind. Default: every section marker after 0:00."),
                 "trackID": S.track("Video track for the cards. Default Graphics (made on top if missing)."),
                 "duration": S.time("Every card's length. Default: each fitted to its words (4 to 7 s); the wipes keep their length and the hold changes."),
-                "kicker": S.string("Words beside the chip, like Tip (shown as TIP 1 OF 14). Default none, which Mike prefers: the number alone reads faster. Only add one when asked. On cards already there, empty removes it."),
+                "kicker": S.string("Words beside the chip, like Tip (shown as TIP 1 OF 14). Default none, which the user prefers: the number alone reads faster. Only add one when asked. On cards already there, empty removes it."),
                 "mode": S.enumeration(["overwrite", "insert", "place"], "overwrite (default) lays the cards over the timeline, insert also makes room at each marker (the whole take moves), place fails where the card track is taken."),
                 "soundIn": sectionCardSound("A sound for the sweep in, like a whoosh. Starts 0.2 s after the card unless offset says otherwise."),
                 "soundOut": sectionCardSound("A sound for the sweep out. Starts as the sweep out does unless offset says otherwise."),
@@ -898,7 +898,7 @@ extension CommandSchema {
         ),
         Entry(
             command: .addMarker,
-            summary: "Adds a marker (marker, section, chapter, todo, or comment: a note Mike left for the next round).",
+            summary: "Adds a marker (marker, section, chapter, todo, or comment: a note the user left for the next round).",
             arguments: S.object(["marker": S.ref("Marker")], required: ["marker"]),
             example: #"{"addMarker": {"marker": {"time": 95, "name": "Section 2", "kind": "section"}}}"#
         ),

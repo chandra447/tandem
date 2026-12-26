@@ -1,15 +1,15 @@
 import Foundation
 
-// Picture-in-picture that isn't Mike's usual, for `tandem check`.
+// Picture-in-picture that isn't the user's usual, for `tandem check`.
 //
-// Mike's PiP is the camera cut out of its background in the bottom corner
+// the user's PiP is the camera cut out of its background in the bottom corner
 // (`pipRight`, or `pipLeft` flipped to face the screen), at the size and
-// place his Filmora projects had it. On the Convex Auth v2 video (12 Nov
-// 2026) the agent swapped it for a cropped, framed box of his face because
-// the cutout's matte wasn't made yet, and Mike: "what's going on with the
+// place their Filmora projects had it. On the Convex Auth v2 video (12 Nov
+// 2026) the agent swapped it for a cropped, framed box of their face because
+// the cutout's matte wasn't made yet, and the user: "what's going on with the
 // picture in picture here? This is not our usual way". The skill said so;
-// the check now does too. A Short's face box (cutout off, cropped to his
-// face) is the layout he passed for portrait, so portrait isn't checked.
+// the check now does too. A Short's face box (cutout off, cropped to their
+// face) is the layout they passed for portrait, so portrait isn't checked.
 
 extension QualityCheck {
     /// A camera picture covering less of the frame than this is shown
@@ -38,8 +38,8 @@ extension QualityCheck {
             }
             for clip in track.clips.sorted(by: { $0.start < $1.start }) {
                 guard let found = offStyle(clip, item: clip.mediaID.flatMap { media[$0] }, above: above, in: project, ranges: ranges) else {
-                    // Anything else shown between two that aren't Mike's
-                    // usual (his PiP, full frame) ends the run.
+                    // Anything else shown between two that aren't the user's
+                    // usual (their PiP, full frame) ends the run.
                     close()
                     continue
                 }
@@ -51,7 +51,7 @@ extension QualityCheck {
         return notes
     }
 
-    /// Why `clip` is a camera PiP that isn't Mike's usual, if it is one.
+    /// Why `clip` is a camera PiP that isn't the user's usual, if it is one.
     /// Judged at moments through each stretch it's in, where it's on screen
     /// small and nothing full frame on a track above hides it: the cutout
     /// off anywhere is off-style; so is a size or place that's never the
@@ -122,7 +122,7 @@ extension QualityCheck {
     }
 
     /// Another camera file shown small at the same moment: a conversation's
-    /// boxes side by side, laid out for the people in them, not Mike's
+    /// boxes side by side, laid out for the people in them, not the user's
     /// corner. Only those moments are left alone, so a second angle
     /// somewhere else in the edit doesn't switch the check off.
     static func otherCameraSmall(at time: Time, besides mediaID: String, in project: Project) -> Bool {
@@ -165,9 +165,9 @@ extension QualityCheck {
         var distinct: [String] = []
         for reason in reasons where !distinct.contains(reason) { distinct.append(reason) }
         let count = clips.count == 1 ? "A camera clip" : "\(clips.count) camera clips"
-        let message = "\(count) shown small but not Mike's usual picture-in-picture (\(distinct.joined(separator: "; "))). "
-            + "His PiP is \(preset.rawValue) with the cutout, always: \"This is not our usual way\". If the matte isn't made yet, start it and wait "
-            + "(tandem wait matte) rather than framing his face in a box. "
+        let message = "\(count) shown small but not the user's usual picture-in-picture (\(distinct.joined(separator: "; "))). "
+            + "Their PiP is \(preset.rawValue) with the cutout, always: \"This is not our usual way\". If the matte isn't made yet, start it and wait "
+            + "(tandem wait matte) rather than framing their face in a box. "
             + "Fix: tandem apply '{\"applyLayout\": {\"clipIDs\": [\(quoted)], \"preset\": \"\(preset.rawValue)\"}}'"
         return CheckProblem(kind: .offStylePip, start: start, end: end, message: message, clipIDs: ids)
     }

@@ -46,9 +46,7 @@ mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp "$BIN_DIR/tandem-app" "$APP_BIN"
 cp "$BIN_DIR/tandem" "$CLI_BIN"
 cp "$SCRIPT_DIR/Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
-# The commit goes in the crash reports' release name (TandemCrashReports).
-COMMIT="$(git -C "$SCRIPT_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-/usr/libexec/PlistBuddy -c "Add :TandemCommit string $COMMIT" "$APP_DIR/Contents/Info.plist"
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_DIR/Contents/Info.plist")"
 # SwiftPM resource bundles (keymaps, packs) sit next to the binaries.
 for bundle in "$BIN_DIR"/*.bundle; do
   [[ -e "$bundle" ]] || continue
@@ -82,14 +80,13 @@ if [[ -z "$SIGNING_IDENTITY" ]]; then
 fi
 
 if [[ "$SIGNING_IDENTITY" == "-" ]]; then
-  BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_DIR/Contents/Info.plist")"
   # Keep a stable designated requirement for ad-hoc signatures so macOS
   # privacy permissions survive rebuilds when the binary hash changes.
   SIGNING_REQUIREMENTS=(--requirements "=designated => identifier \"$BUNDLE_ID\"")
 fi
 
 codesign --force --timestamp=none --sign "$SIGNING_IDENTITY" \
-  --identifier "com.mikerosoft.tandem.cli" "$CLI_BIN" >/dev/null
+  --identifier "$BUNDLE_ID.cli" "$CLI_BIN" >/dev/null
 codesign --force --timestamp=none --sign "$SIGNING_IDENTITY" \
   ${SIGNING_REQUIREMENTS[@]+"${SIGNING_REQUIREMENTS[@]}"} "$APP_DIR" >/dev/null
 
@@ -98,32 +95,3 @@ if [[ -e "$FINAL_DIR" ]]; then mv "$FINAL_DIR" "$OLD_DIR"; fi
 mv "$APP_DIR" "$FINAL_DIR"
 rm -rf "$OLD_DIR"
 echo "Built $FINAL_DIR"
-
-# Sentry needs the debug symbols to show function names in crash reports.
-# Only the release app installed for Mike reports crashes (see
-# CrashReports.isInstalledApp), so only that build uploads them. This never
-# fails the build: no sentry-cli or token skips it, a failed upload warns.
-upload_debug_symbols() {
-  local cli token binary dsyms=()
-  cli="$(command -v sentry-cli || true)"
-  if [[ -z "$cli" && -x "$HOME/.local/bin/sentry-cli" ]]; then cli="$HOME/.local/bin/sentry-cli"; fi
-  token="${SENTRY_AUTH_TOKEN:-}"
-  if [[ -z "$token" && -r "$HOME/.config/sentry/token" ]]; then token="$(tr -d '[:space:]' < "$HOME/.config/sentry/token")"; fi
-  if [[ -z "$cli" || -z "$token" ]]; then
-    echo "Debug symbols not uploaded to Sentry (no sentry-cli or no token)."
-    return 0
-  fi
-  # SwiftPM release builds don't make a dSYM; dsymutil gathers one from the
-  # object files the binary points at.
-  for binary in tandem-app tandem; do
-    if dsymutil "$BIN_DIR/$binary" -o "$BIN_DIR/$binary.dSYM"; then dsyms+=("$BIN_DIR/$binary.dSYM"); fi
-  done
-  if [[ ${#dsyms[@]} -eq 0 ]] \
-    || ! SENTRY_AUTH_TOKEN="$token" "$cli" debug-files upload --org mikec --project tandem "${dsyms[@]}"; then
-    echo "WARNING: debug symbols weren't uploaded to Sentry; crash reports from this build won't show function names."
-  fi
-}
-if [[ "$BUILD_CONFIGURATION" == "release" \
-  && ( "$FINAL_DIR" == "$HOME/Applications/$APP_NAME.app" || "$FINAL_DIR" == "/Applications/$APP_NAME.app" ) ]]; then
-  upload_debug_symbols || true
-fi

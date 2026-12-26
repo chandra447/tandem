@@ -1,20 +1,24 @@
 ---
 name: tandem
-description: Edit Mike's videos in Tandem, his Mac video editor, through the `tandem` command. Use when a video folder has a .tandem project, or when asked to cut, trim, tighten, place B-roll, add titles, section cards, transitions, captions, stickers, music or sound effects, look at frames, render a review clip, check an edit, do Mike's comments on the timeline, or export a video in Tandem.
+description: Edit videos in Tandem, a Mac video editor, through the `tandem` command. Use when a video folder has a .tandem project, or when asked to cut, trim, tighten, place B-roll, add titles, section cards, transitions, captions, stickers, music or sound effects, look at frames, render a review clip, check an edit, do the user's comments on the timeline, or export a video in Tandem.
 ---
 
 # Tandem
 
-Tandem is Mike's video editor, built for working in turns with an agent:
-you edit the project through the `tandem` command, Mike reviews in the
-app, and the timeline shows him exactly what you changed. The guide's
-entry point is `docs/AGENTS.md` in the Tandem repo
-(`~/dev/me/tandem/docs/AGENTS.md` on Mike's Mac): how editing works, the
+Tandem is a Mac video editor, built for working in turns with an agent:
+you edit the project through the `tandem` command, the user reviews in the
+app, and the timeline shows them exactly what you changed. The guide's
+entry point is `docs/AGENTS.md` in this checkout
+(`/Users/chandrateja/Documents/tandem/docs/AGENTS.md`): how editing works, the
 command index, and a table of recipes and topics in `docs/agents/` (B-roll,
 titles, cards, shorts, captions, sound, review and more). `tandem help
 <command>` gives a command's options, and `tandem help <edit command>`
 (like `tandem help addTransition`) an edit command's arguments and example.
 Read the parts you need before editing.
+
+The editorial guidance below was written for the upstream author's projects.
+Treat it as the starting house style, and follow the current user's own
+instructions first.
 
 ## Setup
 
@@ -26,9 +30,9 @@ Read the parts you need before editing.
 ## The loop
 
 Before you change anything, run `tandem status`. If it shows "waiting for
-Mike's review: N", stop there, change nothing, and ask him: "There are
+the user's review: N", stop there, change nothing, and ask them: "There are
 still N unreviewed changes in Tandem. Are you sure you want me to
-continue?" Carry on only once he says yes. He reviews a round before
+continue?" Carry on only once they say yes. They review a round before
 asking for the next, and new edits on top of unreviewed ones mix the two
 rounds up.
 
@@ -69,7 +73,7 @@ rounds up.
    For a job that touches many things at once (every caption, every push),
    write a short script against the SDK in the Tandem repo's
    `sdk/` folder instead of hand-building JSON or throwaway Python:
-   `~/.bun/bin/bun ~/dev/me/tandem/sdk/run.ts "<name>.tandem" script.ts`
+   `~/.bun/bin/bun /Users/chandrateja/Documents/tandem/sdk/run.ts "<name>.tandem" script.ts`
    (or `-e '<code>'`). `t.project()` finds clips, transitions and captions,
    `t.edit(label, commands)` dry-runs then applies one labelled batch against
    the revision you read, and it prints only what the script returns.
@@ -153,11 +157,11 @@ rounds up.
    hand-back lists any you haven't. A problem you've looked at or
    listened to and found a false alarm takes a `--reason` too, saying
    what you saw (`--reason "whiteBlock 1:08.3 an empty ad slot on the real
-   page"`); tell Mike which in your message. Don't use `--unchecked` for
+   page"`); tell the user which in your message. Don't use `--unchecked` for
    those: it says the checks didn't run.
-5. **Hand back.** Open the project in the app for Mike with
+5. **Hand back.** Open the project in the app for the user with
    `open "<video folder>/<name>.tandem"` (skip it if `tandem status` says
-   the app already has it open), rather than asking him to open it.
+   the app already has it open), rather than asking them to open it.
    Before handing back, `tandem status` must say `open in: the Tandem
    app`: `open in: nothing else` a few seconds after opening it means the
    app couldn't open it (its alert, or a warning in `tandem status`, says
@@ -1638,7 +1642,7 @@ quicker model to copy.
   fundraising banner or warning boxes over the lead.
 - **Graphics never cover Ian drawing or pointing at the board,** and draw
   things the way he drew them (also in `motion-graphics`).
-- **A review copy for the guest,** once Mike has reviewed every agent edit: `tandem export --preset youtube1080`
+- **A review copy for the guest,** once the user has reviewed every agent edit: `tandem export --preset youtube1080`
   (5.7 GB for 37 minutes, about 10 minutes), put in the Convex Dropbox
   with rclone on Bruce, since the laptop has no Dropbox app. scp it to
   `bruce:/Volumes/CannMedia/ConvexFootage/exports/`, `rclone copyto` it
@@ -1788,18 +1792,18 @@ file.
   it takes the undo history, journal, review, backups and list icon in
   `.tandem/` with it and keeps its place on the app's project list (Mike
   numbering the Abstract Shorts 01 to 04). It refuses while the project is
-  open in the app, so ask Mike to close it first.
+  open in the app, so ask the user to close it first.
 - Never run `open tandem://...` or `tandem url`, and never install, quit
   or restart the Tandem app (bar `tandem quit-app` for a stale build, as in
   hand-back), or launch it for anything except opening the
   project at hand-back. While it restarts, commands wait for it (up to 90 s).
-- Mike may be editing at the same time: keep batches small, label them, and
+- The user may be editing at the same time: keep batches small, label them, and
   always pass `--expect`.
 - Undo only your own edits: `tandem undo --expect <revision>`, and
   `--count N` to undo several in one go (each undo is a new revision).
   It undoes nothing if a step is someone else's edit (it names it) or there
   are fewer than N steps. Don't reach for `--others` to get past that: the
-  edit is probably Mike's, so check `tandem history` and ask.
+  edit is probably the user's, so check `tandem history` and ask.
 - Use what Tandem does natively instead of workarounds:
   - `holdEdges` on a clip to hold its first or last frame, never a still
     exported from it (stills go stale and flicker);
@@ -1813,7 +1817,7 @@ file.
     `tandem check --privacy` to find what needs it;
   - `placeMedia` with `anchor` (or `tandem assets use --anchor`) for
     stickers;
-  - `tandem segments` for Mike's saved intro, outro and like-and-subscribe
+  - `tandem segments` for the user's saved intro, outro and like-and-subscribe
     pieces;
   - `tandem join` (a dry run, then `--apply`) to make clips that play the
     file straight through one clip again, after putting a cut back, never a
@@ -1827,22 +1831,22 @@ file.
   subfolder with a `package.json` (`motion-graphics/`) only counts its
   `out/`, so a Remotion project's `public/` and `src/` are safe to write.
 - Find music, sound effects, stickers and icons with `tandem assets search`
-  and add them with `tandem assets use <id> --at <time>`. Mike's shared
+  and add them with `tandem assets use <id> --at <time>`. The shared
   library is `~/Movies/Tandem Library`.
 - To export, `tandem export` writes the finished video (4K for a 4K frame)
-  into `exports/`, once Mike has reviewed every agent edit. While any wait
-  for him (`tandem status` lists them), it refuses and names the latest: on the
+  into `exports/`, once the user has reviewed every agent edit. While any wait
+  for review (`tandem status` lists them), it refuses and names the latest: on the
   Threadbear launch video an agent exported four times while its privacy
-  blurs still waited, and Mike said "I didn't actually verify the blur
+  blurs still waited, and the user said "I didn't actually verify the blur
   looks good. I need to verify all that before you export it." Hand back
-  and let him review in Tandem, then export. `--preset review` still
+  and let the user review in Tandem, then export. `--preset review` still
   exports, with a warning, for a copy to watch; `--unreviewed` makes a
   check export of a final preset (a 4K look at a zoom, say), never one to
   publish or send.
 - **At sign-off, before the final export,** run `tandem rounds --log
-  ~/dev/convex/convex-videos/review-log.jsonl`. It says how the review went
-  round by round (Mike's comments and what they were about, the trims he
-  made himself) and adds the video's line to the channel's log. Compare it
+  review-log.jsonl`. It says how the review went
+  round by round (the user's comments and what they were about, the trims they
+  made themselves) and adds the video's line to the channel's log. Compare it
   with the last few lines of the log, and put what the comments keep
   asking for into this skill (or the skill it belongs in), so the next
   video's first hand-back doesn't need them.
